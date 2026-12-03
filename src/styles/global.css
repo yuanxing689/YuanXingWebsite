@@ -34,6 +34,11 @@ body,
   color: var(--ink);
 }
 
+html {
+  /* 去掉移动端点按时 UA 画的蓝色高亮，按压反馈交给各控件自己的 :active */
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   min-height: 100vh;
   overflow-x: hidden;

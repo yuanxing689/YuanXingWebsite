@@ -528,15 +528,30 @@ html.game-route-transitioning .game-article-body {
   font-weight: 600;
   text-decoration: none;
   overflow: hidden;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
   transition: all 0.3s ease;
 }
-.dl-btn:hover {
-  background: rgba(90, 115, 200, 0.7);
-  color: #fff;
-  border-color: rgba(150, 175, 255, 0.6);
-  box-shadow: 0 0 20px rgba(130, 160, 240, 0.6),
-              0 0 40px rgba(170, 190, 250, 0.3);
-  transform: scale(1.02);
+
+/* 手机点按后会粘滞 :hover，按钮一直保持蓝色；hover 只在真正的指针设备上生效 */
+@media (hover: hover) and (pointer: fine) {
+  .dl-btn:hover {
+    background: rgba(90, 115, 200, 0.7);
+    color: #fff;
+    border-color: rgba(150, 175, 255, 0.6);
+    box-shadow: 0 0 20px rgba(130, 160, 240, 0.6),
+                0 0 40px rgba(170, 190, 250, 0.3);
+    transform: scale(1.02);
+  }
+}
+
+/* 触摸设备改用按压态反馈，松手立即恢复；不铺蓝色底，避免看起来像被选中 */
+@media (hover: none) {
+  .dl-btn:active {
+    border-color: rgba(150, 175, 255, 0.5);
+    filter: brightness(1.15);
+  }
 }
 .dl-btn__icon { font-size: 1.1em; line-height: 1; }
 .dl-btn__text {
