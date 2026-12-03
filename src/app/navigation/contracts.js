@@ -41,6 +41,7 @@ export const HISTORY_STRATEGIES = Object.freeze({
 
 export const TRANSITION_STRATEGIES = Object.freeze({
   SHARED_ELEMENTS: 'shared-elements',
+  FADE: 'fade',
   FALLBACK: 'fallback',
   NONE: 'none'
 })
@@ -78,7 +79,7 @@ export const TRANSITION_STRATEGIES = Object.freeze({
  * @property {string | null} sectionId
  * @property {string | null} cardKey
  * @property {'preserve' | 'push' | 'replace' | 'traverse' | 'bridge-same-url'} history
- * @property {'shared-elements' | 'fallback' | 'none'} transition
+ * @property {'shared-elements' | 'fade' | 'fallback' | 'none'} transition
  * @property {NavigationRestorationPolicy} restoration
  */
 

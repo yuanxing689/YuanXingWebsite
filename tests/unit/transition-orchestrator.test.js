@@ -103,6 +103,24 @@ test('减少动态效果与 none 策略直接提交', async () => {
   assert.equal(none.getStarts(), 0)
 })
 
+test('淡入策略不抓快照，只执行一次内容淡出提交', async () => {
+  const harness = createHarness()
+  let updates = 0
+  const result = await harness.orchestrator.run({
+    intent: { transition: TRANSITION_STRATEGIES.FADE }
+  }, async () => {
+    updates += 1
+    return true
+  })
+
+  assert.equal(result, true)
+  assert.equal(updates, 1)
+  assert.equal(harness.getStarts(), 0)
+  assert.equal(harness.timerDelays.includes(140), true)
+  assert.equal(harness.getFrameCount(), 1)
+  assert.equal(harness.classes.size, 0)
+})
+
 test('原生 API 不存在或启动失败时使用一次 CSS 降级', async () => {
   const unsupported = createHarness({ native: false })
   let fallbackUpdates = 0

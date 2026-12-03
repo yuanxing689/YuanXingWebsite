@@ -36,7 +36,8 @@ export function createGameReturnIntent({
  */
 export function createGameEntryIntent({
   targetUrl,
-  cardKey
+  cardKey,
+  transition = TRANSITION_STRATEGIES.SHARED_ELEMENTS
 }) {
   return {
     operation: NAVIGATION_OPERATIONS.ENTER_GAME,
@@ -44,7 +45,7 @@ export function createGameEntryIntent({
     sectionId: 'games',
     cardKey: cardKey || null,
     history: HISTORY_STRATEGIES.PUSH,
-    transition: TRANSITION_STRATEGIES.SHARED_ELEMENTS,
+    transition,
     restoration: {
       restoreHome: false,
       restoreSection: false,

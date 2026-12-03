@@ -55,6 +55,15 @@ export function createTransitionOrchestrator({
       return update()
     }
 
+    // 淡入策略：目标页自带入场浮层时不抓快照，只让旧内容快速淡出交出画面。
+    if (strategy === TRANSITION_STRATEGIES.FADE) {
+      return await runCssRouteTransition({
+        windowRef: window,
+        documentRef: document,
+        update
+      })
+    }
+
     const root = document.documentElement
     root.classList.add(TRANSITIONING_CLASS)
     try {
