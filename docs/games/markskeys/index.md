@@ -72,7 +72,7 @@ entryOptions:
 
 
 ## 作者原链接
-::: media-strip 4
+::: media-strip 3
 [![itch.io](/images/home/itch-io.webp)](https://sunwsk.itch.io/markskeys)
 [![bluesky](/images/home/bluesky.webp)](https://bsky.app/profile/sunwsk.bsky.social)
 [![discord](/images/home/discord.webp)](https://discord.com/invite/QxBdjr7P3Q)
