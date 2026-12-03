@@ -1,0 +1,33 @@
+.burn-intro { position: fixed; inset: 0; z-index: 9999; background: #050505; transition: opacity .7s ease; }
+.burn-intro.done { opacity: 0; pointer-events: none; }
+
+.burn-intro__intro {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: flex-end; justify-content: center;
+  gap: .35em; padding: 0 8vw; z-index: 1;
+}
+.burn-intro__intro.hidden { opacity: 0; pointer-events: none; }
+
+.burn-intro__line {
+  font-size: clamp(20px, 4vw, 44px);
+  font-weight: 400; 
+  letter-spacing: .15em; color: #e9e4da;
+  line-height: 1.5; 
+  opacity: 0; transform: translateY(8px);
+  animation: burnRise 1.6s ease forwards;
+  text-align: right;
+}
+@keyframes burnRise { to { opacity: 1; transform: none; } }
+
+.burn-intro__hint {
+  position: fixed; left: 0; right: 0; bottom: 6vh;
+  text-align: center; letter-spacing: .4em;
+  font-size: 13px; color: #8a8175; z-index: 1; opacity: 0;
+  animation: burnBlink 2.4s ease 2.2s forwards;
+}
+@keyframes burnBlink { 0% { opacity: 0 } 50% { opacity: .8 } 100% { opacity: 0 } }
+.burn-intro__hint.show { animation: burnPulse 1.8s ease-in-out infinite; }
+@keyframes burnPulse { 0%, 100% { opacity: .25 } 50% { opacity: .9 } }
+
+.burn-intro__fire { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
