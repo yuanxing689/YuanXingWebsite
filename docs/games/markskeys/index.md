@@ -8,17 +8,14 @@ status: released
 order: 90
 cover: /images/games/马克的钥匙.webp
 draft: false
-burnIntro: true
-burnLines:
-  - 你坐起身，阴云般的伤感在脑中凝聚，
-
-  - 那些一再向人承诺的话语开始动摇——
-
-  - 你当真不是一个废物吗？你当真能做到什么吗？
-
-  - 你所选的路当真正确吗？火焰从心底呼啸而来。
-  
-  - 有那么一瞬间，你曾想让过往的一切付之一炬…
+entryAnimation: burn
+entryOptions:
+  lines:
+    - 你坐起身，阴云般的伤感在脑中凝聚，
+    - 那些一再向人承诺的话语开始动摇——
+    - 你当真不是一个废物吗？你当真能做到什么吗？
+    - 你所选的路当真正确吗？火焰从心底呼啸而来。
+    - 有那么一瞬间，你曾想让过往的一切付之一炬…
 
 ---
 
@@ -75,7 +72,7 @@ burnLines:
 
 
 ## 作者原链接
-::: media-strip 4
+::: media-strip 3
 [![itch.io](/images/home/itch-io.webp)](https://sunwsk.itch.io/markskeys)
 [![bluesky](/images/home/bluesky.webp)](https://bsky.app/profile/sunwsk.bsky.social)
 [![discord](/images/home/discord.webp)](https://discord.com/invite/QxBdjr7P3Q)

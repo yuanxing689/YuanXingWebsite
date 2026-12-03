@@ -61,3 +61,15 @@ test('卡片进入详情使用普通 push 与共享元素策略', () => {
   assert.equal(intent.transition, TRANSITION_STRATEGIES.SHARED_ELEMENTS)
   assert.equal(intent.restoration.restoreHome, false)
 })
+
+test('带入场动画的详情页改用淡入策略', () => {
+  const intent = createGameEntryIntent({
+    targetUrl: 'http://localhost/games/example/',
+    cardKey: '/games/example/',
+    transition: TRANSITION_STRATEGIES.FADE
+  })
+
+  assert.equal(intent.transition, TRANSITION_STRATEGIES.FADE)
+  assert.equal(intent.operation, NAVIGATION_OPERATIONS.ENTER_GAME)
+  assert.equal(intent.history, HISTORY_STRATEGIES.PUSH)
+})

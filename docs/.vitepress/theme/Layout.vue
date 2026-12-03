@@ -5,8 +5,7 @@ import { Content } from 'vitepress/dist/client/app/components/Content.js'
 import GameArticleHero from '../../../src/features/games/components/GameArticleHero.vue'
 import PersistentSiteChrome from '../../../src/components/chrome/PersistentSiteChrome.vue'
 import NotFoundPage from '../../../src/app/NotFoundPage.vue'
-import BurnIntro from './components/BurnIntro.vue'
-import SunriseEntry from './components/SunriseEntry.vue'   // ← 新增：太阳入场动画
+import GameEntryOverlay from '../../../src/features/games/entry/GameEntryOverlay.vue'
 import { data as homeSections } from '../data/home.data.js'
 import {
   useSiteApplication
@@ -103,21 +102,11 @@ const {
 
     <div v-if="isHome && introLocked" class="intro-input-lock" aria-hidden="true" />
 
-    <!-- 燃烧开场：仅子页面且 frontmatter.burnIntro 为 true 时触发 -->
+    <!-- 游戏详情页入场动画：按 frontmatter 从注册表选择，实现放在 src/features/games/entry/ -->
     <ClientOnly>
-      <BurnIntro
-        v-if="isGamePage && frontmatter.burnIntro"
-        :lines="frontmatter.burnLines && frontmatter.burnLines.length
-          ? frontmatter.burnLines
-          : ['我们的生命太过短暂', '没有那么多时间可供憎恨']"
-      />
-    </ClientOnly>
-
-    <!-- 太阳入场：仅子页面且 frontmatter.sunriseEntry 为 true 时触发 -->
-    <ClientOnly>
-      <SunriseEntry
-        v-if="isGamePage && frontmatter.sunriseEntry"
-        :once-per-session="false"
+      <GameEntryOverlay
+        :frontmatter="frontmatter"
+        :route-path="route.path"
       />
     </ClientOnly>
   </div>

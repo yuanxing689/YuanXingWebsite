@@ -83,7 +83,7 @@ npm run test:e2e
 │  ├─ components/chrome/           # 持久导航 DOM、品牌、字标与背景
 │  ├─ features/
 │  │  ├─ home/                     # 首页状态、滚动、开场、恢复和组件
-│  │  └─ games/                    # 轮播、卡片、详情页与游戏状态
+│  │  └─ games/                    # 轮播、卡片、详情页、游戏状态与入场动画
 │  ├─ visuals/cosmos/              # 唯一 Three.js 循环、场景和材质
 │  └─ styles/                      # 全局样式
 ├─ tests/
@@ -179,6 +179,21 @@ SwiftShader、llvmpipe 等软件 WebGL 环境使用较低像素比并跳过昂�
 不支持 View Transitions 的浏览器会使用淡出淡入。减少动态效果模式下直接切页。
 
 导航链接由站点处理器接管，避免 VitePress 在进入首页前抢先执行 hash 滚动。“游戏目录”、其他首页锚点、首页内部导航和滚轮吸附共享同一套导航偏移落点。普通路由离场只淡出正文内容；品牌按钮是唯一会让整个导航视觉层整体淡出淡入的操作。
+
+### 游戏入场动画
+
+燃烧、太阳等入场动画属于游戏功能，放在 `src/features/games/entry/`，不放在主题目录：
+
+- `GameEntryOverlay.vue` 是唯一挂载点，`Layout.vue` 只渲染它，不再为单个动画写 `v-if`。
+- `entryConfig.js` 把 frontmatter 解析成动画 id 和参数，是“页面是否带入场动画”的唯一判定。
+- `registry.js` 登记 id → 组件、默认参数和会话键；组件从 `animations/<id>/` 静态导入。
+- `entrySession.js` 负责会话去重，默认不开启，由宿主统一调用。
+
+动画组件只接收 `options`、只 `emit('done')`，不读写 `sessionStorage`、不访问路由、不做导航；挂载时机、参数合并和卸载由宿主负责。组件必须保证任何分支最终都会结束，内部要有超时兜底，并在卸载时清理定时器、`rAF` 和全局监听。
+
+新增动画：在 `animations/<id>/` 建组件和样式（样式可以放在同目录 CSS，用 `<style src>` 引入），在 `registry.js` 补一项，然后给游戏 frontmatter 写 `entryAnimation: <id>`，不需要改 `Layout.vue`。不要为单个动画新增布尔 frontmatter 字段；浮层被更高层内容盖住时也不要靠提高 `z-index` 解决——View Transition 快照绘制在顶层，`z-index` 对它无效。
+
+带入场动画的详情页从首页卡片进入时使用 `TRANSITION_STRATEGIES.FADE`：先让旧内容淡出再提交，浮层接管画面，不启动 View Transition。判断发生在卡片点击时，依据 `games.data.js` 用同一个判定投影出的 `hasEntryAnimation`；快照在路由提交时就抓完了，等详情页渲染再判断已经晚了。没有入场动画的游戏保持原来的共享元素过渡，详情页 hero 的 `view-transition-name` 也保留，反向返回动画不受影响。
 
 ## 内容维护
 

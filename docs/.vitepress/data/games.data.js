@@ -1,4 +1,5 @@
 import { createContentLoader } from 'vitepress'
+import { getEntryAnimationId } from '../../../src/features/games/entry/entryConfig.js'
 
 export default createContentLoader('games/**/*.md', {
   transform(items) {
@@ -15,7 +16,9 @@ export default createContentLoader('games/**/*.md', {
         status: item.frontmatter.status || '',
         cover: item.frontmatter.cover || '',
         order: item.frontmatter.order ?? 999,
-        url: item.url
+        url: item.url,
+        // 卡片进入时据此决定是否让出共享元素过渡；判定与浮层挂载同源。
+        hasEntryAnimation: Boolean(getEntryAnimationId(item.frontmatter))
       }))
       .sort(
         (a, b) =>

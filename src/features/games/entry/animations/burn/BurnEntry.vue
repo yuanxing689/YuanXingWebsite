@@ -21,15 +21,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 
+// 入场动画统一契约：只接收 options，只通过 done 结束。
+// 会话去重、挂载时机和卸载由 GameEntryOverlay 负责，组件本身不碰存储和路由。
 const props = defineProps({
-  lines: { type: Array, default: () => [] },
-  autoScroll: { type: Boolean, default: false },
-  oncePerSession: { type: Boolean, default: false },
-  debug: { type: Boolean, default: false },
+  options: { type: Object, default: () => ({}) }
 })
 const emit = defineEmits(['done'])
+
+// 文案同时用于 DOM 舞台和 canvas 采样，保持同一来源。
+const lines = computed(() => props.options.lines ?? [])
 
 const intro = ref(null)
 const hint = ref(null)
@@ -58,7 +60,7 @@ let simAlpha = null
 let minX = 0, maxX = 0, minY = 0, maxY = 0
 
 function log(...args) {
-  if (props.debug) console.log('[BurnIntro]', ...args)
+  if (props.options.debug) console.log('[BurnEntry]', ...args)
 }
 
 function resize() {
@@ -108,8 +110,8 @@ function captureText() {
   o.textBaseline = 'top'
 
   let textLines = []
-  if (props.lines && props.lines.length) {
-    textLines = props.lines
+  if (lines.value.length) {
+    textLines = lines.value
   } else if (intro.value) {
     const els = intro.value.querySelectorAll('.burn-intro__line')
     textLines = els.length 
@@ -400,14 +402,11 @@ function tick(now) {
 function finish() {
   if (watchdogId) { clearTimeout(watchdogId); watchdogId = null }
   burning = false
-  if (props.oncePerSession && typeof window !== 'undefined') {
-    try { window.sessionStorage.setItem('burned', '1') } catch (_) {}
-  }
   fading.value = true
   setTimeout(() => {
     burned.value = true
     emit('done')
-    if (props.autoScroll) {
+    if (props.options.autoScroll) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }, 700)
@@ -423,11 +422,6 @@ function onTap(e) {
 
 onMounted(async () => {
   await nextTick()
-  if (props.oncePerSession && typeof window !== 'undefined') {
-    let seen = false
-    try { seen = window.sessionStorage.getItem('burned') === '1' } catch (_) {}
-    if (seen) { burned.value = true; emit('done'); return }
-  }
   canvas = fire.value
   if (!canvas) return
   ctx = canvas.getContext('2d')
@@ -448,38 +442,4 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style>
-.burn-intro { position: fixed; inset: 0; z-index: 9999; background: #050505; transition: opacity .7s ease; }
-.burn-intro.done { opacity: 0; pointer-events: none; }
-
-.burn-intro__intro {
-  position: fixed; inset: 0;
-  display: flex; flex-direction: column;
-  align-items: flex-end; justify-content: center;
-  gap: .35em; padding: 0 8vw; z-index: 1;
-}
-.burn-intro__intro.hidden { opacity: 0; pointer-events: none; }
-
-.burn-intro__line {
-  font-size: clamp(20px, 4vw, 44px);
-  font-weight: 400; 
-  letter-spacing: .15em; color: #e9e4da;
-  line-height: 1.5; 
-  opacity: 0; transform: translateY(8px);
-  animation: burnRise 1.6s ease forwards;
-  text-align: right;
-}
-@keyframes burnRise { to { opacity: 1; transform: none; } }
-
-.burn-intro__hint {
-  position: fixed; left: 0; right: 0; bottom: 6vh;
-  text-align: center; letter-spacing: .4em;
-  font-size: 13px; color: #8a8175; z-index: 1; opacity: 0;
-  animation: burnBlink 2.4s ease 2.2s forwards;
-}
-@keyframes burnBlink { 0% { opacity: 0 } 50% { opacity: .8 } 100% { opacity: 0 } }
-.burn-intro__hint.show { animation: burnPulse 1.8s ease-in-out infinite; }
-@keyframes burnPulse { 0%, 100% { opacity: .25 } 50% { opacity: .9 } }
-
-.burn-intro__fire { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
-</style>
+<style src="./burn.css"></style>

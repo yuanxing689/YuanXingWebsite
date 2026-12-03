@@ -12,6 +12,7 @@ import {
   captureGameReturn,
   getGameCardKey
 } from '../gameCarouselState.js'
+import { TRANSITION_STRATEGIES } from '../../../app/navigation/contracts.js'
 
 const props = defineProps({
   game: { type: Object, required: true },
@@ -43,6 +44,13 @@ const coverElementRef = ref(null)
 const titleElementRef = ref(null)
 const statusElementRef = ref(null)
 
+/**
+ * 目标页自带入场浮层时不做共享元素过渡：View Transition 快照绘制在顶层，
+ * 会整段盖住浮层，而且浮层的动画时间轴会被浪费掉。这类页面改用淡出淡入，
+ * 由入场动画接管路由提交后的画面。
+ */
+const usesSharedElements = computed(() => props.game.hasEntryAnimation !== true)
+
 function getReturnStyle(transitionName) {
   return isReturnTarget.value
     ? { viewTransitionName: transitionName }
@@ -65,9 +73,11 @@ function handleNavigate(event) {
     [titleElementRef.value, titleTransitionName.value],
     [statusElementRef.value, statusTransitionName.value]
   ]
-  transitionElements.forEach(([element, transitionName]) => {
-    element?.style.setProperty('view-transition-name', transitionName)
-  })
+  if (usesSharedElements.value) {
+    transitionElements.forEach(([element, transitionName]) => {
+      element?.style.setProperty('view-transition-name', transitionName)
+    })
+  }
 
   const cardKey = getGameCardKey(props.game)
   const target = toSiteHref(props.game.url)
@@ -76,7 +86,10 @@ function handleNavigate(event) {
   navigate(target, {
     intent: createGameEntryIntent({
       targetUrl: new URL(target, window.location.origin).href,
-      cardKey
+      cardKey,
+      transition: usesSharedElements.value
+        ? TRANSITION_STRATEGIES.SHARED_ELEMENTS
+        : TRANSITION_STRATEGIES.FADE
     })
   }).finally(() => {
     transitionElements.forEach(([element]) => {

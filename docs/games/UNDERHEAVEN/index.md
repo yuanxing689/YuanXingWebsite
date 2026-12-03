@@ -8,7 +8,7 @@ status: translating
 order: 20
 cover: /images/games/天堂下.webp
 draft: false
-sunriseEntry: true
+entryAnimation: sunrise
 ---
 
 他们累断了腰，只为把摩洛克托上天堂！  
