@@ -10,13 +10,20 @@
 .burn-intro__intro.hidden { opacity: 0; pointer-events: none; }
 
 .burn-intro__line {
-  font-size: clamp(20px, 4vw, 44px);
+  /* 字号由组件按最长句的宽度自适应，保证任何屏宽下都是单行 */
+  font-size: var(--burn-font-size, clamp(20px, 4vw, 44px));
   font-weight: 400; 
   letter-spacing: .15em; color: #e9e4da;
   line-height: 1.5; 
   opacity: 0; transform: translateY(8px);
   animation: burnRise 1.6s ease forwards;
   text-align: right;
+  white-space: nowrap;
+}
+
+/* 手机端收紧字距，长句才能在可读字号下保持单行 */
+@media (max-width: 640px) {
+  .burn-intro__line { letter-spacing: .04em; }
 }
 @keyframes burnRise { to { opacity: 1; transform: none; } }
 

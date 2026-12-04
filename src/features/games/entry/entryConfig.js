@@ -7,7 +7,8 @@
 
 export const ENTRY_ANIMATIONS = Object.freeze({
   BURN: 'burn',
-  SUNRISE: 'sunrise'
+  SUNRISE: 'sunrise',
+  TEARWAVE: 'tearwave'
 })
 
 const KNOWN_ENTRY_ANIMATIONS = new Set(Object.values(ENTRY_ANIMATIONS))

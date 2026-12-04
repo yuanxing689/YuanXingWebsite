@@ -8,6 +8,11 @@ status: translating
 order: 40
 cover: /images/games/FELICITY.webp
 draft: false
+entryAnimation: tearwave
+entryOptions:
+  eyeOpenDuration: 1600
+  tearDuration: 2000
+  waveDuration: 2400
 ---
 
 Reyald我是你最好的朋友{.text-right}

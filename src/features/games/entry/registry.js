@@ -1,5 +1,6 @@
 import BurnEntry from './animations/burn/BurnEntry.vue'
 import SunriseEntry from './animations/sunrise/SunriseEntry.vue'
+import TearwaveEntry from './animations/tearwave/TearwaveEntry.vue'
 import { ENTRY_ANIMATIONS } from './entryConfig.js'
 
 /**
@@ -34,6 +35,18 @@ export const ENTRY_ANIMATION_REGISTRY = Object.freeze({
       oncePerSession: false
     },
     sessionKey: 'yuanxing-entry-sunrise'
+  },
+  [ENTRY_ANIMATIONS.TEARWAVE]: {
+    component: TearwaveEntry,
+    defaults: {
+      eyeOpenDuration: 1400,
+      tearDuration: 1800,
+      waveDuration: 2200,
+      holdAfter: 0,
+      fade: 700,
+      oncePerSession: false
+    },
+    sessionKey: 'yuanxing-entry-tearwave'
   }
 })
 

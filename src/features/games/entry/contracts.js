@@ -19,8 +19,14 @@
  * @property {boolean} [debug] 是否输出调试日志
  * @property {number} [delayBefore] 太阳动画开始前停留时间（毫秒）
  * @property {number} [duration] 太阳动画时长（毫秒）
+ * @property {number} [sunTargetX] 太阳落点在封面原图中的横向比例（默认 0.5058）
+ * @property {number} [sunTargetY] 太阳落点在封面原图中的纵向比例（默认 0.4188）
+ * @property {number} [sunTargetSize] 太阳落点圆点直径占封面宽度的比例（默认 0.0292）
  * @property {number} [holdAfter] 动画结束后保持时间（毫秒）
  * @property {number} [fade] 淡出时长（毫秒）
+ * @property {number} [eyeOpenDuration] 黑泪浪潮动画的裂口划开并挤出第一滴泪的时长（毫秒），参数名沿用
+ * @property {number} [tearDuration] 黑泪浪潮动画的泪滴拉丝坠落时长（毫秒）
+ * @property {number} [waveDuration] 黑泪浪潮动画的液面上涨铺满时长（毫秒）
  * @property {boolean} [oncePerSession] 同一标签页会话是否只播一次
  *
  * @typedef {object} EntryAnimationDefinition

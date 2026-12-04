@@ -22,6 +22,7 @@ function createStorage(initial = {}) {
 test('entryAnimation 是唯一的入场动画声明字段', () => {
   assert.equal(getEntryAnimationId({ entryAnimation: 'burn' }), 'burn')
   assert.equal(getEntryAnimationId({ entryAnimation: ' sunrise ' }), 'sunrise')
+  assert.equal(getEntryAnimationId({ entryAnimation: ' tearwave ' }), 'tearwave')
   assert.equal(getEntryAnimationId({ entryAnimation: '' }), null)
   assert.equal(getEntryAnimationId({ entryAnimation: 42 }), null)
   assert.equal(getEntryAnimationId({}), null)
@@ -69,11 +70,29 @@ test('entryOptions 只接受对象，燃烧文案统一成数组', () => {
   )
 })
 
+test('tearwave 的时序参数按原样透传，不做燃烧文案规范化', () => {
+  assert.deepEqual(
+    getEntryAnimationOptions(
+      { entryOptions: { eyeOpenDuration: 1600, tearDuration: 2000 } },
+      'tearwave'
+    ),
+    { eyeOpenDuration: 1600, tearDuration: 2000 }
+  )
+  assert.deepEqual(
+    getEntryAnimationOptions({ entryOptions: { lines: '不相关' } }, 'tearwave'),
+    { lines: '不相关' }
+  )
+})
+
 test('会话去重按动画键分别记录，存储不可用时静默退回播放', () => {
   const storage = createStorage()
   assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-burn'), false)
   markEntryPlayed(storage, 'yuanxing-entry-burn')
   assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-burn'), true)
+  assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-sunrise'), false)
+  assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-tearwave'), false)
+  markEntryPlayed(storage, 'yuanxing-entry-tearwave')
+  assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-tearwave'), true)
   assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-sunrise'), false)
 
   assert.equal(hasPlayedEntry(null, 'yuanxing-entry-burn'), false)

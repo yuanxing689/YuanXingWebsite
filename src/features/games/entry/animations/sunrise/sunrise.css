@@ -3,8 +3,29 @@
   overflow: hidden;
   background: #d97b1c; /* 兜底底色 */
   transition: opacity .7s ease;
+  /* 太阳最终落点：默认视口中央偏上，JS 会按封面黄点覆盖成像素值 */
+  --sun-x: 50%;
+  --sun-y: 38%;
+  --sun-size: 260px;
+  /* 收缩终点圆的半径，JS 按封面黄点的实际尺寸算 */
+  --sun-dot-r: 20px;
+  /* 初始整个视口都可见，收缩时再收成以太阳为圆心的小圆 */
+  clip-path: circle(150vmax at var(--sun-x) var(--sun-y));
 }
-.sunrise.done { opacity: 0; pointer-events: none; }
+/* 结束时整个特效（天光、光芒、太阳）一起往太阳圆心收缩，
+   可见区域收成一个圆，最后只剩与封面黄点同直径的圆点，
+   卸载后正好被封面上的黄点接住。只做裁剪，不叠加 transform，形状才是严格的圆 */
+.sunrise.collapsing {
+  clip-path: circle(var(--sun-dot-r, 20px) at var(--sun-x, 50%) var(--sun-y, 38%));
+  transition: clip-path var(--collapse-duration, 700ms) cubic-bezier(.55, .06, .85, .5);
+  will-change: clip-path;
+  pointer-events: none;
+}
+/* 太阳本体一起缩到圆里，最后圆内是一个完整的小太阳（橙底亮心），更接近封面那个黄点 */
+.sunrise.collapsing .sun-body {
+  transform: scale(var(--sun-shrink, .2));
+  transition: transform var(--collapse-duration, 700ms) cubic-bezier(.55, .06, .85, .5);
+}
 
 /* ===== 模拟天空的穹顶 ===== */
 .dome { 
@@ -99,13 +120,13 @@
 /* ===== 太阳专属光效层 ===== */
 .sun-container {
   position: absolute;
-  left: 50%; 
+  left: 50%;
   top: 120%;
-  width: 260px; 
-  height: 260px;
-  margin-left: -130px; 
-  margin-top: -130px;
-  
+  width: var(--sun-size, 260px);
+  height: var(--sun-size, 260px);
+  margin-left: calc(var(--sun-size, 260px) / -2);
+  margin-top: calc(var(--sun-size, 260px) / -2);
+
   animation: sun-rise 1.8s cubic-bezier(.22, .68, .36, 1) forwards;
 }
 
@@ -195,8 +216,9 @@
 }
 
 @keyframes sun-rise {
-  0%   { top: 120%; transform: scale(.6); }
-  100% { top: 38%;  transform: scale(1); } 
+  0%   { left: 50%; top: 120%; transform: scale(.6); }
+  /* 落点由 JS 按封面黄点换算成像素，桌面和手机都能压在那个圆点上 */
+  100% { left: var(--sun-x, 50%); top: var(--sun-y, 38%); transform: scale(1); }
 }
 
 @keyframes corona-pulse {
@@ -212,6 +234,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dome__rays, .dome__clouds, .dome__glow, .dome__fog { animation: none; }
-  .sun-container { animation: none; top: 38%; transform: scale(1); }
+  /* 减少动态效果时不做收缩过程，直接呈现缩到圆点的终态 */
+  .sunrise.collapsing,
+  .sunrise.collapsing .sun-body { transition: none; }
+  .sun-container { animation: none; left: var(--sun-x, 50%); top: var(--sun-y, 38%); transform: scale(1); }
   .sun-corona, .lens-flare { animation: none; opacity: 1; transform: translate(-50%, -50%) scaleX(1); }
 }

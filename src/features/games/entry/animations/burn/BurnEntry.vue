@@ -48,10 +48,11 @@ let rafId = null
 let lastT = 0
 let watchdogId = null
 
-// ★ 使用全分辨率 1.0 保证绝对清晰
-const SIM = 1
-const EDGE = 0.06 // 燃烧边缘宽度
-const MAX_PARTICLES = 100
+// 运算分辨率：跟物理像素对齐（上限 2 倍），绘制时 1:1 不再放大，文字才清晰
+let SIM = 1
+// 燃烧边缘宽度：加宽后火线更厚，灼烧的过程看得更清楚
+const EDGE = 0.09
+const MAX_PARTICLES = 90
 let simCanvas, simCtx, SW, SH
 let outImg = null, out32 = null
 let simAlpha = null
@@ -75,15 +76,48 @@ function resize() {
   canvas.style.height = H + 'px'
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
   
-  // 运算画布（尺寸与物理像素一致）
-  SW = W
-  SH = H
+  // 运算画布：按物理像素算，文字在画布上就是物理分辨率，不再被放大
+  SIM = DPR
+  SW = Math.round(W * SIM)
+  SH = Math.round(H * SIM)
   if (!simCanvas) simCanvas = document.createElement('canvas')
   simCanvas.width = SW
   simCanvas.height = SH
   simCtx = simCanvas.getContext('2d', { willReadFrequently: true })
   outImg = ctx.createImageData(SW, SH)
   out32 = new Uint32Array(outImg.data.buffer)
+}
+
+/**
+ * 让每句引言在可用宽度内保持单行：按最长行的实际渲染宽度等比缩小字号。
+ * 直接量 DOM（已含字距），最多收敛三轮；下限 11px 保证还能读。
+ */
+function fitLines() {
+  const stage = intro.value
+  if (!stage) return
+  const rows = Array.from(stage.querySelectorAll('.burn-intro__line'))
+  if (!rows.length) return
+
+  const style = getComputedStyle(stage)
+  const available =
+    stage.clientWidth - parseFloat(style.paddingLeft || '0') - parseFloat(style.paddingRight || '0')
+  if (available <= 0) return
+
+  stage.style.removeProperty('--burn-font-size')
+  let size = parseFloat(getComputedStyle(rows[0]).fontSize) || 20
+  for (let pass = 0; pass < 3; pass++) {
+    const widest = rows.reduce((max, row) => Math.max(max, row.scrollWidth), 0)
+    if (widest <= available || size <= 11) break
+    size = Math.max(11, size * (available / widest) * 0.985)
+    stage.style.setProperty('--burn-font-size', `${size.toFixed(1)}px`)
+  }
+  log('文字字号', size.toFixed(1), '可用宽', Math.round(available))
+}
+
+// 视口变化时字号要重新收敛，否则窄屏会溢出
+function onResize() {
+  resize()
+  fitLines()
 }
 
 function makeNoise() {
@@ -119,10 +153,13 @@ function captureText() {
       : Array.from(intro.value.children).map(el => el.textContent.trim())
   }
 
-  let realSize = Math.max(20, Math.min(W * 0.045, 44))
+  // 所有尺寸都按运算分辨率放大，画出来才是物理像素级的清晰度
+  let realSize = Math.max(20, Math.min(W * 0.045, 44)) * SIM
   let realWeight = '400'
   let realFamily = '"PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif'
   let realColor = '#e9e4da'
+  // 字距也按 DOM 采样：手机端会收紧，采样值不跟随就会与页面错位
+  let realSpacing = null
 
   if (intro.value) {
     const sampleEl = intro.value.querySelector('.burn-intro__line') || intro.value.firstElementChild
@@ -132,14 +169,16 @@ function captureText() {
       if (cs.fontFamily) realFamily = cs.fontFamily
       if (cs.color) realColor = cs.color
       const parsedSize = parseFloat(cs.fontSize)
-      if (!isNaN(parsedSize)) realSize = parsedSize
+      if (!isNaN(parsedSize)) realSize = parsedSize * SIM
+      const parsedSpacing = parseFloat(cs.letterSpacing)
+      if (!isNaN(parsedSpacing)) realSpacing = parsedSpacing * SIM
     }
   }
 
   o.fillStyle = realColor
-  const spacing = realSize * 0.15
+  const spacing = realSpacing ?? realSize * 0.15
   const lineHeight = realSize * 1.5
-  const padX = W * 0.08
+  const padX = SW * 0.08
 
   o.font = `${realWeight} ${realSize}px ${realFamily}`
 
@@ -157,7 +196,7 @@ function captureText() {
     for (let i = 0; i < text.length; i++) {
       const ch = text[i]
       const chW = o.measureText(ch).width
-      if (currentW + chW + spacing > W - padX * 2 && currentLine.length > 0) {
+      if (currentW + chW + spacing > SW - padX * 2 && currentLine.length > 0) {
         wrappedLines.push(currentLine)
         totalH += lineHeight
         currentLine = ch
@@ -173,7 +212,7 @@ function captureText() {
     }
   })
 
-  let startY = (H - totalH) / 2
+  let startY = (SH - totalH) / 2
 
   wrappedLines.forEach(lineText => {
     if (!lineText) {
@@ -186,7 +225,7 @@ function captureText() {
     }
     lineW -= spacing
 
-    let x = W - padX - lineW
+    let x = SW - padX - lineW
     for (let i = 0; i < lineText.length; i++) {
       const ch = lineText[i]
       const chW = o.measureText(ch).width
@@ -203,16 +242,17 @@ function captureText() {
 function spawnParticle(x, y, isAsh) {
   particles.push({
     x, y,
-    vx: (Math.random() - 0.5) * (isAsh ? 1 : 2),
-    vy: -0.5 - Math.random() * (isAsh ? 1.5 : 3),
-    g: isAsh ? 0.04 : 0.05,
+    // 火苗基本只往上窜，横向只带一点飘移；灰烬是被气流托起的碎屑，慢慢飘
+    vx: (Math.random() - 0.5) * (isAsh ? 1.1 : 1),
+    vy: -1.1 - Math.random() * (isAsh ? 1.5 : 4.4),
+    g: isAsh ? 0.05 : 0.014,
     life: 1,
-    decay: isAsh ? 0.01 + Math.random() * 0.015 : 0.03 + Math.random() * 0.03,
-    r: isAsh ? 1 + Math.random() * 2 : 1 + Math.random() * 1.5,
+    decay: isAsh ? 0.008 + Math.random() * 0.014 : 0.024 + Math.random() * 0.026,
+    r: isAsh ? 1 + Math.random() * 2.2 : 1.2 + Math.random() * 2,
     isAsh,
     flick: Math.random() * Math.PI * 2,
     rot: Math.random() * Math.PI,
-    rotV: (Math.random() - 0.5) * 0.15
+    rotV: (Math.random() - 0.5) * 0.2
   })
 }
 
@@ -262,8 +302,10 @@ function startBurn() {
         if (y < minY) minY = y
         if (y > maxY) maxY = y
 
-        // 纸张燃烧的蔓延逻辑：自下而上 + 噪点扰动
-        const n = noise(x * 0.03, y * 0.03) * 0.5 + noise(x * 0.1, y * 0.1) * 0.2
+        // 纸张燃烧的蔓延逻辑：自下而上 + 噪点扰动（频率按运算分辨率归一，换屏效果一致）
+        const n =
+          noise((x * 0.03) / SIM, (y * 0.03) / SIM) * 0.5 +
+          noise((x * 0.1) / SIM, (y * 0.1) / SIM) * 0.2
         ignitions[idx] = (y / SH) + n - 0.15
       } else {
         ignitions[idx] = Infinity
@@ -281,7 +323,7 @@ function startBurn() {
   if (watchdogId) clearTimeout(watchdogId)
   watchdogId = setTimeout(() => {
     if (burning) { log('看门狗触发，强制收尾'); finish() }
-  }, 4500)
+  }, 6000)
 
   rafId = requestAnimationFrame(tick)
 }
@@ -292,9 +334,12 @@ function tick(now) {
   lastT = now
   
   // 燃烧速度
-  burnLevel += 0.006 * dt 
+  burnLevel += 0.006 * dt
   const od32 = out32
-  od32.fill(0)
+  // 只清包围盒：框外像素从来没被写过，一直是透明的，不必每帧整屏清零
+  for (let y = minY; y <= maxY; y++) {
+    od32.fill(0, y * SW + minX, y * SW + maxX + 1)
+  }
   let alive = 0
 
   // ★ 只遍历包围盒内部的像素，比全屏遍历快 10 倍以上
@@ -307,32 +352,48 @@ function tick(now) {
       const diff = ig - burnLevel
       let r, g, b, a
 
-      if (diff > EDGE) {
-        // 1. 未燃烧区域：高清晰度，保持原有的偏白文字色
+      if (diff > EDGE * 1.9) {
+        // 1. 远离火焰：原本的偏白文字
         r = 240; g = 235; b = 225; a = simAlpha[idx]
         alive++
-      } else if (diff > 0) {
-        // 2. 燃烧前沿区域：纸张的炭化过程
-        const t = diff / EDGE
-        if (t > 0.65) {
-          // 白热内焰（刚刚接触纸张的极度高温）
-          r = 255; g = 240; b = 180;
-        } else if (t > 0.25) {
-          // 橙红色明火
-          r = 255; g = (80 + 100 * t) | 0; b = 15;
-        } else {
-          // ★ 厚重的暗黑色碳化边缘（焦炭）
-          r = 25; g = 12; b = 8;
-        }
+      } else if (diff > EDGE * 1.15) {
+        // 2. 预热区：纸着火前会先被烤黄、泛橙，这样烧起来才有前兆
+        const k = (diff - EDGE * 1.15) / (EDGE * 0.75)
+        r = 240
+        g = 235 - 105 * (1 - k)
+        b = 225 - 178 * (1 - k)
         a = simAlpha[idx]
+        alive++
+      } else if (diff > 0) {
+        // 3. 火焰前沿：白热 → 亮黄 → 橙 → 暗红余烬，并逐帧轻微抖动
+        const t = diff / (EDGE * 1.15)
+        const fl = 0.9 + 0.1 * Math.sin(now * 0.014 + x * 0.6 + y * 0.9)
+        if (t > 0.72) {
+          r = 255; g = 248; b = 214
+        } else if (t > 0.5) {
+          const k = (0.72 - t) / 0.22
+          r = 255; g = 248 - 34 * k; b = 214 - 104 * k
+        } else if (t > 0.28) {
+          const k = (0.5 - t) / 0.22
+          r = 255; g = 214 - 84 * k; b = 110 - 80 * k
+        } else if (t > 0.12) {
+          const k = (0.28 - t) / 0.16
+          r = 255 - 55 * k; g = 130 - 82 * k; b = 30 - 18 * k
+        } else {
+          const k = t / 0.12
+          r = 200 - 110 * k; g = 48 - 30 * k; b = 12 - 6 * k
+        }
+        r = r * fl; g = g * fl; b = b * fl
+        // 火焰略微溢出文字轮廓，看起来是"字在烧"而不是"字变色"
+        a = Math.min(255, (simAlpha[idx] * 1.4) | 0)
 
-        // 抛出灰烬和火星
-        if (Math.random() < 0.015) {
-          spawnParticle(x, y, Math.random() < 0.7) // 70% 是灰烬
+        // 抛出灰烬和火苗（粒子画在主画布的 CSS 像素坐标系里，坐标要换算回去）
+        if (Math.random() < 0.011) {
+          spawnParticle(x / SIM, y / SIM, Math.random() < 0.55)
         }
       } else {
-        // 3. 烧毁区域：保留残缺的焦炭感（随机噪点灰烬）
-        const n = noise(x * 0.1, y * 0.1)
+        // 4. 烧毁区域：保留残缺的焦炭感（随机噪点灰烬）
+        const n = noise((x * 0.1) / SIM, (y * 0.1) / SIM)
         if (n > 0.55) {
           r = 15; g = 10; b = 5; a = (simAlpha[idx] * 0.4) | 0;
         } else {
@@ -344,7 +405,8 @@ function tick(now) {
     }
   }
 
-  simCtx.putImageData(outImg, 0, 0)
+  // 只提交包围盒区域：运算分辨率提高后整屏提交太贵
+  simCtx.putImageData(outImg, 0, 0, minX, minY, maxX - minX + 1, maxY - minY + 1)
   ctx.clearRect(0, 0, W, H)
   ctx.imageSmoothingEnabled = true
   ctx.drawImage(simCanvas, 0, 0, SW, SH, 0, 0, W, H)
@@ -378,13 +440,25 @@ function tick(now) {
       ctx.restore()
       ctx.globalCompositeOperation = 'lighter'
     } else {
-      // 火星：发光点
-      const fl = 0.7 + 0.3 * Math.sin(pt.flick)
-      ctx.globalAlpha = a * fl
-      ctx.fillStyle = '#ffaa33'
+      // 火苗：沿速度方向拉长的一小束光，根部亮黄、尾端渐隐到透明，
+      // 拖尾长度跟着速度走，比一个圆点更像火焰
+      const tailX = pt.x - pt.vx * 1.8
+      const tailY = pt.y - pt.vy * 1.8
+      const grad = ctx.createLinearGradient(pt.x, pt.y, tailX, tailY)
+      grad.addColorStop(0, `rgba(255, 246, 200, ${a})`)
+      grad.addColorStop(0.45, `rgba(255, 150, 40, ${a * 0.85})`)
+      grad.addColorStop(1, 'rgba(190, 46, 8, 0)')
+
+      ctx.globalCompositeOperation = 'lighter'
+      ctx.globalAlpha = 1
+      ctx.strokeStyle = grad
+      ctx.lineCap = 'round'
+      ctx.lineWidth = pt.r * 1.4 * (0.5 + pt.life * 0.5)
       ctx.beginPath()
-      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.moveTo(pt.x, pt.y)
+      ctx.lineTo(tailX, tailY)
+      ctx.stroke()
+      ctx.globalCompositeOperation = 'source-over'
     }
   }
   
@@ -427,7 +501,8 @@ onMounted(async () => {
   ctx = canvas.getContext('2d')
   noise = makeNoise()
   resize()
-  window.addEventListener('resize', resize)
+  fitLines()
+  window.addEventListener('resize', onResize)
   document.addEventListener('click', startBurn)
   document.addEventListener('keydown', onKey)
   setTimeout(() => hint.value && hint.value.classList.add('show'), 3200)
@@ -436,7 +511,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   if (rafId) cancelAnimationFrame(rafId)
   if (watchdogId) clearTimeout(watchdogId)
-  window.removeEventListener('resize', resize)
+  window.removeEventListener('resize', onResize)
   document.removeEventListener('click', startBurn)
   document.removeEventListener('keydown', onKey)
 })
