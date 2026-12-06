@@ -27,6 +27,9 @@
  * @property {number} [eyeOpenDuration] 黑泪浪潮动画的裂口划开并挤出第一滴泪的时长（毫秒），参数名沿用
  * @property {number} [tearDuration] 黑泪浪潮动画的泪滴拉丝坠落时长（毫秒）
  * @property {number} [waveDuration] 黑泪浪潮动画的液面上涨铺满时长（毫秒）
+ * @property {number} [chargeDuration] 机械门动画的警示灯与齿轮充能时长（毫秒）
+ * @property {number} [unlockDuration] 机械门动画的锁栓回收与中缝发亮时长（毫秒）
+ * @property {number} [openDuration] 机械门动画的两扇门滑开时长（毫秒）
  * @property {boolean} [oncePerSession] 同一标签页会话是否只播一次
  *
  * @typedef {object} EntryAnimationDefinition

@@ -8,6 +8,11 @@ status: translating
 order: 30
 cover: /images/games/四海.webp
 draft: false
+entryAnimation: blastdoor
+entryOptions:
+  chargeDuration: 1600
+  unlockDuration: 600
+  openDuration: 1600
 ---
 
 让我们回去。回去，并记住我们共同的“遗产”。{.text-right}

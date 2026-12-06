@@ -1,6 +1,7 @@
 import BurnEntry from './animations/burn/BurnEntry.vue'
 import SunriseEntry from './animations/sunrise/SunriseEntry.vue'
 import TearwaveEntry from './animations/tearwave/TearwaveEntry.vue'
+import BlastdoorEntry from './animations/blastdoor/BlastdoorEntry.vue'
 import { ENTRY_ANIMATIONS } from './entryConfig.js'
 
 /**
@@ -47,6 +48,18 @@ export const ENTRY_ANIMATION_REGISTRY = Object.freeze({
       oncePerSession: false
     },
     sessionKey: 'yuanxing-entry-tearwave'
+  },
+  [ENTRY_ANIMATIONS.BLASTDOOR]: {
+    component: BlastdoorEntry,
+    defaults: {
+      chargeDuration: 900,
+      unlockDuration: 500,
+      openDuration: 1600,
+      holdAfter: 450,
+      fade: 700,
+      oncePerSession: false
+    },
+    sessionKey: 'yuanxing-entry-blastdoor'
   }
 })
 

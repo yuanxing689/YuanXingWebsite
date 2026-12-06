@@ -1,7 +1,11 @@
 <template>
-  <!-- 燃烧转场层：纯叠加浮层，播完自身淡出并卸载，不影响页面任何原有逻辑 -->
-  <div v-if="!burned" class="burn-intro" :class="{ done: fading }">
-    <!-- 舞台一：引言 -->
+  <!-- 整页燃烧转场：纸面覆盖全屏，点燃后从落点向四周烧穿，露出真实页面 -->
+  <div
+    v-if="!burned"
+    class="burn-intro"
+    :class="{ done: fading, igniting: hidingText }"
+  >
+    <!-- 舞台一：引言；燃烧开始后隐藏，由画布里的纸面文字接管 -->
     <section ref="intro" class="burn-intro__intro" :class="{ hidden: hidingText }">
       <div
         v-for="(l, i) in lines"
@@ -15,7 +19,7 @@
     </section>
 
     <div ref="hint" class="burn-intro__hint">点 击 点 燃</div>
-    <!-- 火焰层 + 燃烧痕迹层 -->
+    <!-- 纸面、火焰、灰烬和烧穿的洞都画在这块全屏画布上 -->
     <canvas ref="fire" class="burn-intro__fire"></canvas>
   </div>
 </template>
@@ -30,7 +34,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['done'])
 
-// 文案同时用于 DOM 舞台和 canvas 采样，保持同一来源。
+// 文案同时用于 DOM 舞台和画布纸面，保持同一来源。
 const lines = computed(() => props.options.lines ?? [])
 
 const intro = ref(null)
@@ -40,25 +44,28 @@ const burned = ref(false)
 const fading = ref(false)
 const hidingText = ref(false)
 
-let canvas, ctx, W, H, DPR
+let canvas, ctx, W, H, DPR, SIM, SW, SH
 let burning = false
-let imgData, ignitions, burnLevel = 0
-let particles = []
 let rafId = null
 let lastT = 0
 let watchdogId = null
+let fadeTimer = null
+let hintTimer = null
 
-// 运算分辨率：跟物理像素对齐（上限 2 倍），绘制时 1:1 不再放大，文字才清晰
-let SIM = 1
-// 燃烧边缘宽度：加宽后火线更厚，灼烧的过程看得更清楚
-const EDGE = 0.09
-const MAX_PARTICLES = 90
-let simCanvas, simCtx, SW, SH
-let outImg = null, out32 = null
-let simAlpha = null
+let noise
+let sheetCanvas
+let maskCanvas, maskCtx, maskImage
+let fireCanvas, fireCtx, fireImage
+let ignitions
+let GW = 0, GH = 0, CELL = 8
+let maxIgnition = 1
+let burnLevel = -0.35
+let particles = []
 
-// ★ 包围盒区域（用于只遍历文字所在的像素，极大幅度提升性能）
-let minX = 0, maxX = 0, minY = 0, maxY = 0
+// 纸面燃烧的像素分级：低于 EDGE 的格子是半透明的火线，烧穿后完全透明。
+const EDGE = 0.055
+const BURN_SPEED = 0.0075
+const MAX_PARTICLES = 120
 
 function log(...args) {
   if (props.options.debug) console.log('[BurnEntry]', ...args)
@@ -68,24 +75,15 @@ function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2)
   W = window.innerWidth
   H = window.innerHeight
-  
-  // 主画布
+  SIM = DPR
+  SW = Math.round(W * SIM)
+  SH = Math.round(H * SIM)
   canvas.width = W * DPR
   canvas.height = H * DPR
   canvas.style.width = W + 'px'
   canvas.style.height = H + 'px'
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
-  
-  // 运算画布：按物理像素算，文字在画布上就是物理分辨率，不再被放大
-  SIM = DPR
-  SW = Math.round(W * SIM)
-  SH = Math.round(H * SIM)
-  if (!simCanvas) simCanvas = document.createElement('canvas')
-  simCanvas.width = SW
-  simCanvas.height = SH
-  simCtx = simCanvas.getContext('2d', { willReadFrequently: true })
-  outImg = ctx.createImageData(SW, SH)
-  out32 = new Uint32Array(outImg.data.buffer)
+  ctx.imageSmoothingEnabled = true
 }
 
 /**
@@ -114,8 +112,9 @@ function fitLines() {
   log('文字字号', size.toFixed(1), '可用宽', Math.round(available))
 }
 
-// 视口变化时字号要重新收敛，否则窄屏会溢出
+// 燃烧开始后不再响应尺寸变化，避免把正在燃烧的纸面和画布尺寸改乱。
 function onResize() {
+  if (burning || fading.value) return
   resize()
   fitLines()
 }
@@ -133,32 +132,68 @@ function makeNoise() {
     return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
   }
 }
-let noise
 
-function captureText() {
-  const off = document.createElement('canvas')
-  off.width = SW
-  off.height = SH
-  const o = off.getContext('2d')
-  o.clearRect(0, 0, SW, SH)
-  o.textBaseline = 'top'
+/** 画一张覆盖全屏的旧纸：暖黑底、灰斑、纤维和暗角，和页面深色背景衔接。 */
+function paintPaper(o) {
+  const base = o.createLinearGradient(0, 0, SW * 0.25, SH)
+  base.addColorStop(0, '#0a0908')
+  base.addColorStop(0.5, '#14110e')
+  base.addColorStop(1, '#1d1712')
+  o.fillStyle = base
+  o.fillRect(0, 0, SW, SH)
 
+  // 大块灰斑让纸面不是均匀色块
+  for (let i = 0; i < 9; i++) {
+    const x = Math.random() * SW
+    const y = Math.random() * SH
+    const r = (0.18 + Math.random() * 0.34) * Math.max(SW, SH)
+    const stain = o.createRadialGradient(x, y, 0, x, y, r)
+    stain.addColorStop(0, `rgba(82, 67, 49, ${0.05 + Math.random() * 0.09})`)
+    stain.addColorStop(1, 'rgba(82, 67, 49, 0)')
+    o.fillStyle = stain
+    o.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+
+  // 细颗粒与纤维
+  for (let i = 0; i < 2200; i++) {
+    const warm = i % 3 !== 0
+    o.fillStyle = warm
+      ? `rgba(216, 202, 178, ${Math.random() * 0.07})`
+      : `rgba(38, 31, 24, ${Math.random() * 0.12})`
+    o.fillRect(Math.random() * SW, Math.random() * SH, 1 + Math.random() * 2, 1)
+  }
+
+  // 暗角压住四周，让纸面中心和引言更聚焦
+  const vignette = o.createRadialGradient(
+    SW / 2, SH / 2, Math.min(SW, SH) * 0.2,
+    SW / 2, SH / 2, Math.max(SW, SH) * 0.75
+  )
+  vignette.addColorStop(0, 'rgba(0, 0, 0, 0)')
+  vignette.addColorStop(1, 'rgba(0, 0, 0, .58)')
+  o.fillStyle = vignette
+  o.fillRect(0, 0, SW, SH)
+}
+
+/**
+ * 把引言按 DOM 采样后的字号、字距和颜色画进纸面，
+ * 这样燃烧时文字和纸是同一张图像，不会被单独抠出来。
+ */
+function drawQuote(o) {
   let textLines = []
   if (lines.value.length) {
     textLines = lines.value
   } else if (intro.value) {
     const els = intro.value.querySelectorAll('.burn-intro__line')
-    textLines = els.length 
+    textLines = els.length
       ? Array.from(els).map(el => el.textContent.trim())
       : Array.from(intro.value.children).map(el => el.textContent.trim())
   }
+  if (!textLines.length) return
 
-  // 所有尺寸都按运算分辨率放大，画出来才是物理像素级的清晰度
   let realSize = Math.max(20, Math.min(W * 0.045, 44)) * SIM
   let realWeight = '400'
   let realFamily = '"PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif'
   let realColor = '#e9e4da'
-  // 字距也按 DOM 采样：手机端会收紧，采样值不跟随就会与页面错位
   let realSpacing = null
 
   if (intro.value) {
@@ -175,6 +210,7 @@ function captureText() {
     }
   }
 
+  o.textBaseline = 'top'
   o.fillStyle = realColor
   const spacing = realSpacing ?? realSize * 0.15
   const lineHeight = realSize * 1.5
@@ -234,186 +270,124 @@ function captureText() {
     }
     startY += lineHeight
   })
-
-  return o.getImageData(0, 0, SW, SH)
 }
 
-// ★ 灰烬（飘落的纸灰）与火星
+function createSheet() {
+  sheetCanvas = document.createElement('canvas')
+  sheetCanvas.width = SW
+  sheetCanvas.height = SH
+  const o = sheetCanvas.getContext('2d')
+  paintPaper(o)
+  drawQuote(o)
+}
+
+/**
+ * 粗网格燃烧场：每个格子记录点燃阈值，燃烧等级超过阈值就烧穿。
+ * 用低分辨率网格放大绘制，既保留纸张边缘的毛糙感，又避免逐像素处理整屏。
+ */
+function createBurnField(origin) {
+  CELL = Math.max(7, Math.round(Math.min(W, H) / 110))
+  GW = Math.ceil(W / CELL)
+  GH = Math.ceil(H / CELL)
+
+  maskCanvas = document.createElement('canvas')
+  maskCanvas.width = GW
+  maskCanvas.height = GH
+  maskCtx = maskCanvas.getContext('2d')
+  maskImage = maskCtx.createImageData(GW, GH)
+
+  fireCanvas = document.createElement('canvas')
+  fireCanvas.width = GW
+  fireCanvas.height = GH
+  fireCtx = fireCanvas.getContext('2d')
+  fireImage = fireCtx.createImageData(GW, GH)
+
+  const md = maskImage.data
+  for (let i = 3; i < md.length; i += 4) md[i] = 255
+
+  ignitions = new Float32Array(GW * GH)
+  const farthest = Math.hypot(
+    Math.max(origin.x, 1 - origin.x),
+    Math.max(origin.y, 1 - origin.y)
+  ) || 1
+  maxIgnition = -Infinity
+
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      const idx = y * GW + x
+      const nx = (x + 0.5) / GW
+      const ny = (y + 0.5) / GH
+      const dist = Math.hypot(nx - origin.x, ny - origin.y) / farthest
+      const n =
+        noise((x * 0.04) + 0.7, (y * 0.04) + 0.7) * 0.36 +
+        noise((x * 0.11) + 2.1, (y * 0.11) + 2.1) * 0.12
+      const ignition = dist * 0.95 + n - 0.3
+      ignitions[idx] = ignition
+      if (ignition > maxIgnition) maxIgnition = ignition
+    }
+  }
+}
+
 function spawnParticle(x, y, isAsh) {
+  if (particles.length >= MAX_PARTICLES) return
   particles.push({
     x, y,
-    // 火苗基本只往上窜，横向只带一点飘移；灰烬是被气流托起的碎屑，慢慢飘
-    vx: (Math.random() - 0.5) * (isAsh ? 1.1 : 1),
-    vy: -1.1 - Math.random() * (isAsh ? 1.5 : 4.4),
-    g: isAsh ? 0.05 : 0.014,
+    vx: (Math.random() - 0.5) * (isAsh ? 1.4 : 1.1),
+    vy: -1.2 - Math.random() * (isAsh ? 1.8 : 4.6),
+    g: isAsh ? 0.045 : 0.014,
     life: 1,
-    decay: isAsh ? 0.008 + Math.random() * 0.014 : 0.024 + Math.random() * 0.026,
+    decay: isAsh ? 0.008 + Math.random() * 0.012 : 0.02 + Math.random() * 0.025,
     r: isAsh ? 1 + Math.random() * 2.2 : 1.2 + Math.random() * 2,
     isAsh,
-    flick: Math.random() * Math.PI * 2,
     rot: Math.random() * Math.PI,
     rotV: (Math.random() - 0.5) * 0.2
   })
 }
 
-function startBurn() {
-  if (burning || burned.value) return
-  log('startBurn 触发')
-  burning = true
-  if (hint.value) hint.value.style.display = 'none'
+/** 更新纸面 mask 与火焰贴图：火线附近半透明，烧穿后 mask 归零。 */
+function paintBurnLayers() {
+  const md = maskImage.data
+  const fd = fireImage.data
+  const fireEdge = EDGE * 2.4
 
-  try {
-    imgData = captureText()
-  } catch (e) {
-    log('captureText 异常：', e)
-    imgData = null
-  }
+  for (let i = 0; i < ignitions.length; i++) {
+    const diff = ignitions[i] - burnLevel
+    let alpha = 0
+    if (diff > EDGE) {
+      alpha = 255
+    } else if (diff > 0) {
+      alpha = Math.round((diff / EDGE) * 255)
+    }
+    md[i * 4 + 3] = alpha
 
-  let hasText = false
-  if (imgData) {
-    const d = imgData.data
-    for (let i = 3; i < d.length; i += 4) { if (d[i] > 10) { hasText = true; break } }
-  }
-  if (!hasText) {
-    burning = false
-    finish()
-    return
-  }
+    let r = 0, g = 0, b = 0, a = 0
+    if (diff > 0 && diff < fireEdge) {
+      const heat = 1 - diff / fireEdge
+      r = 255
+      g = 110 + Math.round(145 * heat)
+      b = 20 + Math.round(120 * heat * heat)
+      a = Math.round(210 * heat)
 
-  hidingText.value = true
-  const { data } = imgData
-  
-  simAlpha = new Uint8Array(SW * SH)
-  for (let i = 0; i < simAlpha.length; i++) {
-    simAlpha[i] = data[i * 4 + 3]
-  }
-  
-  // ★ 计算包围盒（大幅提升性能的核心）
-  minX = SW; maxX = 0; minY = SH; maxY = 0;
-  ignitions = new Float32Array(SW * SH)
-  
-  for (let y = 0; y < SH; y++) {
-    for (let x = 0; x < SW; x++) {
-      const idx = y * SW + x
-      if (simAlpha[idx] > 10) {
-        // 更新包围盒
-        if (x < minX) minX = x
-        if (x > maxX) maxX = x
-        if (y < minY) minY = y
-        if (y > maxY) maxY = y
-
-        // 纸张燃烧的蔓延逻辑：自下而上 + 噪点扰动（频率按运算分辨率归一，换屏效果一致）
-        const n =
-          noise((x * 0.03) / SIM, (y * 0.03) / SIM) * 0.5 +
-          noise((x * 0.1) / SIM, (y * 0.1) / SIM) * 0.2
-        ignitions[idx] = (y / SH) + n - 0.15
-      } else {
-        ignitions[idx] = Infinity
+      // 只在火线附近抛火星/纸灰，避免整屏随机数开销
+      if (Math.random() < 0.0055) {
+        const x = ((i % GW) + 0.5) * CELL
+        const y = (Math.floor(i / GW) + 0.5) * CELL
+        spawnParticle(x, y, Math.random() < 0.6)
       }
     }
+    fd[i * 4] = r
+    fd[i * 4 + 1] = g
+    fd[i * 4 + 2] = b
+    fd[i * 4 + 3] = a
   }
-  
-  // 预留一点边界
-  minX = Math.max(0, minX - 20); maxX = Math.min(SW - 1, maxX + 20);
-  minY = Math.max(0, minY - 20); maxY = Math.min(SH - 1, maxY + 20);
 
-  burnLevel = -0.1
-  lastT = performance.now()
-
-  if (watchdogId) clearTimeout(watchdogId)
-  watchdogId = setTimeout(() => {
-    if (burning) { log('看门狗触发，强制收尾'); finish() }
-  }, 6000)
-
-  rafId = requestAnimationFrame(tick)
+  maskCtx.putImageData(maskImage, 0, 0)
+  fireCtx.putImageData(fireImage, 0, 0)
 }
 
-function tick(now) {
-  if (!burning) return
-  const dt = Math.min(2.5, (now - lastT) / 16.67 || 1)
-  lastT = now
-  
-  // 燃烧速度
-  burnLevel += 0.006 * dt
-  const od32 = out32
-  // 只清包围盒：框外像素从来没被写过，一直是透明的，不必每帧整屏清零
-  for (let y = minY; y <= maxY; y++) {
-    od32.fill(0, y * SW + minX, y * SW + maxX + 1)
-  }
-  let alive = 0
-
-  // ★ 只遍历包围盒内部的像素，比全屏遍历快 10 倍以上
-  for (let y = minY; y <= maxY; y++) {
-    const yOffset = y * SW
-    for (let x = minX; x <= maxX; x++) {
-      const idx = yOffset + x
-      const ig = ignitions[idx]
-      if (ig === Infinity) continue
-      const diff = ig - burnLevel
-      let r, g, b, a
-
-      if (diff > EDGE * 1.9) {
-        // 1. 远离火焰：原本的偏白文字
-        r = 240; g = 235; b = 225; a = simAlpha[idx]
-        alive++
-      } else if (diff > EDGE * 1.15) {
-        // 2. 预热区：纸着火前会先被烤黄、泛橙，这样烧起来才有前兆
-        const k = (diff - EDGE * 1.15) / (EDGE * 0.75)
-        r = 240
-        g = 235 - 105 * (1 - k)
-        b = 225 - 178 * (1 - k)
-        a = simAlpha[idx]
-        alive++
-      } else if (diff > 0) {
-        // 3. 火焰前沿：白热 → 亮黄 → 橙 → 暗红余烬，并逐帧轻微抖动
-        const t = diff / (EDGE * 1.15)
-        const fl = 0.9 + 0.1 * Math.sin(now * 0.014 + x * 0.6 + y * 0.9)
-        if (t > 0.72) {
-          r = 255; g = 248; b = 214
-        } else if (t > 0.5) {
-          const k = (0.72 - t) / 0.22
-          r = 255; g = 248 - 34 * k; b = 214 - 104 * k
-        } else if (t > 0.28) {
-          const k = (0.5 - t) / 0.22
-          r = 255; g = 214 - 84 * k; b = 110 - 80 * k
-        } else if (t > 0.12) {
-          const k = (0.28 - t) / 0.16
-          r = 255 - 55 * k; g = 130 - 82 * k; b = 30 - 18 * k
-        } else {
-          const k = t / 0.12
-          r = 200 - 110 * k; g = 48 - 30 * k; b = 12 - 6 * k
-        }
-        r = r * fl; g = g * fl; b = b * fl
-        // 火焰略微溢出文字轮廓，看起来是"字在烧"而不是"字变色"
-        a = Math.min(255, (simAlpha[idx] * 1.4) | 0)
-
-        // 抛出灰烬和火苗（粒子画在主画布的 CSS 像素坐标系里，坐标要换算回去）
-        if (Math.random() < 0.011) {
-          spawnParticle(x / SIM, y / SIM, Math.random() < 0.55)
-        }
-      } else {
-        // 4. 烧毁区域：保留残缺的焦炭感（随机噪点灰烬）
-        const n = noise((x * 0.1) / SIM, (y * 0.1) / SIM)
-        if (n > 0.55) {
-          r = 15; g = 10; b = 5; a = (simAlpha[idx] * 0.4) | 0;
-        } else {
-          a = 0;
-        }
-      }
-      
-      od32[idx] = (a << 24) | (b << 16) | (g << 8) | r
-    }
-  }
-
-  // 只提交包围盒区域：运算分辨率提高后整屏提交太贵
-  simCtx.putImageData(outImg, 0, 0, minX, minY, maxX - minX + 1, maxY - minY + 1)
-  ctx.clearRect(0, 0, W, H)
-  ctx.imageSmoothingEnabled = true
-  ctx.drawImage(simCanvas, 0, 0, SW, SH, 0, 0, W, H)
-
-  // 粒子层渲染 (去掉了全局背景闪烁)
+function drawParticles(dt) {
   ctx.globalCompositeOperation = 'lighter'
-  
+
   for (let i = particles.length - 1; i >= 0; i--) {
     const pt = particles[i]
     pt.x += pt.vx * dt
@@ -427,12 +401,10 @@ function tick(now) {
       continue
     }
 
-    const a = Math.max(0, pt.life)
-
+    const alpha = Math.max(0, pt.life)
     if (pt.isAsh) {
-      // 灰烬：像碎纸片一样旋转、飘落，使用 source-over 正常混合
       ctx.globalCompositeOperation = 'source-over'
-      ctx.fillStyle = `rgba(20, 15, 10, ${a})`
+      ctx.fillStyle = `rgba(24, 18, 12, ${alpha})`
       ctx.save()
       ctx.translate(pt.x, pt.y)
       ctx.rotate(pt.rot)
@@ -440,17 +412,12 @@ function tick(now) {
       ctx.restore()
       ctx.globalCompositeOperation = 'lighter'
     } else {
-      // 火苗：沿速度方向拉长的一小束光，根部亮黄、尾端渐隐到透明，
-      // 拖尾长度跟着速度走，比一个圆点更像火焰
       const tailX = pt.x - pt.vx * 1.8
       const tailY = pt.y - pt.vy * 1.8
       const grad = ctx.createLinearGradient(pt.x, pt.y, tailX, tailY)
-      grad.addColorStop(0, `rgba(255, 246, 200, ${a})`)
-      grad.addColorStop(0.45, `rgba(255, 150, 40, ${a * 0.85})`)
+      grad.addColorStop(0, `rgba(255, 246, 200, ${alpha})`)
+      grad.addColorStop(0.45, `rgba(255, 150, 40, ${alpha * 0.85})`)
       grad.addColorStop(1, 'rgba(190, 46, 8, 0)')
-
-      ctx.globalCompositeOperation = 'lighter'
-      ctx.globalAlpha = 1
       ctx.strokeStyle = grad
       ctx.lineCap = 'round'
       ctx.lineWidth = pt.r * 1.4 * (0.5 + pt.life * 0.5)
@@ -458,40 +425,120 @@ function tick(now) {
       ctx.moveTo(pt.x, pt.y)
       ctx.lineTo(tailX, tailY)
       ctx.stroke()
-      ctx.globalCompositeOperation = 'source-over'
     }
   }
-  
-  ctx.globalCompositeOperation = 'source-over'
-  ctx.globalAlpha = 1
 
-  if (alive > 0 || particles.length > 0) {
-    rafId = requestAnimationFrame(tick)
-  } else {
-    ctx.clearRect(0, 0, W, H)
+  ctx.globalCompositeOperation = 'source-over'
+}
+
+function drawFrame(dt) {
+  ctx.clearRect(0, 0, W, H)
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.drawImage(sheetCanvas, 0, 0, W, H)
+
+  // 只保留 mask 还有 alpha 的纸面；烧穿的格子直接透出页面
+  ctx.globalCompositeOperation = 'destination-in'
+  ctx.drawImage(maskCanvas, 0, 0, GW, GH, 0, 0, W, H)
+  ctx.globalCompositeOperation = 'source-over'
+
+  // 低分辨率火线放大并模糊，得到连续的火焰前沿
+  ctx.save()
+  ctx.globalCompositeOperation = 'lighter'
+  ctx.filter = 'blur(7px)'
+  ctx.drawImage(fireCanvas, 0, 0, GW, GH, 0, 0, W, H)
+  ctx.restore()
+
+  drawParticles(dt)
+}
+
+function tick(now) {
+  if (!burning) return
+  const dt = Math.min(2.5, (now - lastT) / 16.67 || 1)
+  lastT = now
+
+  burnLevel += BURN_SPEED * dt
+  paintBurnLayers()
+  drawFrame(dt)
+
+  if (burnLevel > maxIgnition + 0.12) {
     finish()
+    return
+  }
+  rafId = requestAnimationFrame(tick)
+}
+
+function normalizeOrigin(event) {
+  const fallback = { x: 0.7, y: 0.55 }
+  if (!event || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) {
+    return fallback
+  }
+  return {
+    x: Math.min(0.95, Math.max(0.05, event.clientX / W)),
+    y: Math.min(0.95, Math.max(0.05, event.clientY / H))
   }
 }
 
+function startBurn(event) {
+  if (burning || burned.value || fading.value) return
+  log('startBurn 触发')
+  burning = true
+  if (hint.value) hint.value.style.display = 'none'
+
+  try {
+    createSheet()
+    createBurnField(normalizeOrigin(event))
+    burnLevel = -0.35
+    paintBurnLayers()
+    drawFrame(0)
+  } catch (error) {
+    log('整页燃烧初始化失败：', error)
+    finish()
+    return
+  }
+
+  // 第一帧纸面已经画好，再隐藏 DOM 文字，避免露出页面闪一下
+  hidingText.value = true
+  lastT = performance.now()
+
+  if (watchdogId) clearTimeout(watchdogId)
+  watchdogId = setTimeout(() => {
+    if (burning) {
+      log('看门狗触发，强制收尾')
+      finish()
+    }
+  }, 8000)
+
+  rafId = requestAnimationFrame(tick)
+}
+
 function finish() {
-  if (watchdogId) { clearTimeout(watchdogId); watchdogId = null }
+  if (fading.value || burned.value) return
+  if (watchdogId) {
+    clearTimeout(watchdogId)
+    watchdogId = null
+  }
+  if (rafId) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
   burning = false
   fading.value = true
-  setTimeout(() => {
+
+  const fade = Number(props.options.fade) > 0 ? Number(props.options.fade) : 700
+  fadeTimer = setTimeout(() => {
     burned.value = true
     emit('done')
     if (props.options.autoScroll) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
-  }, 700)
+  }, fade)
 }
 
-function onKey(e) { if (e.key === 'Enter' || e.key === ' ') startBurn() }
-
-function onTap(e) {
-  e.stopPropagation()
-  e.preventDefault()
-  startBurn()
+function onKey(event) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    startBurn(event)
+  }
 }
 
 onMounted(async () => {
@@ -502,15 +549,30 @@ onMounted(async () => {
   noise = makeNoise()
   resize()
   fitLines()
+
   window.addEventListener('resize', onResize)
   document.addEventListener('click', startBurn)
   document.addEventListener('keydown', onKey)
-  setTimeout(() => hint.value && hint.value.classList.add('show'), 3200)
+  hintTimer = setTimeout(() => hint.value && hint.value.classList.add('show'), 3200)
+
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (reduceMotion) {
+    // 减少动态效果直接呈现终态：不点燃纸面，快速淡出后露出页面
+    if (hintTimer) {
+      clearTimeout(hintTimer)
+      hintTimer = null
+    }
+    hidingText.value = true
+    if (hint.value) hint.value.style.display = 'none'
+    fadeTimer = setTimeout(finish, 60)
+  }
 })
 
 onBeforeUnmount(() => {
   if (rafId) cancelAnimationFrame(rafId)
   if (watchdogId) clearTimeout(watchdogId)
+  if (fadeTimer) clearTimeout(fadeTimer)
+  if (hintTimer) clearTimeout(hintTimer)
   window.removeEventListener('resize', onResize)
   document.removeEventListener('click', startBurn)
   document.removeEventListener('keydown', onKey)

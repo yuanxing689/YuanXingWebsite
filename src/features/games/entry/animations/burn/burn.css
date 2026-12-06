@@ -1,4 +1,9 @@
-.burn-intro { position: fixed; inset: 0; z-index: 9999; background: #050505; transition: opacity .7s ease; }
+.burn-intro {
+  position: fixed; inset: 0; z-index: 9999;
+  background: radial-gradient(circle at 50% 44%, #171310, #070605 72%);
+  transition: opacity .7s ease;
+}
+.burn-intro.igniting { background: transparent; }
 .burn-intro.done { opacity: 0; pointer-events: none; }
 
 .burn-intro__intro {
@@ -7,7 +12,7 @@
   align-items: flex-end; justify-content: center;
   gap: .35em; padding: 0 8vw; z-index: 1;
 }
-.burn-intro__intro.hidden { opacity: 0; pointer-events: none; }
+.burn-intro__intro.hidden { opacity: 0; pointer-events: none; transition: opacity .18s linear; }
 
 .burn-intro__line {
   /* 字号由组件按最长句的宽度自适应，保证任何屏宽下都是单行 */

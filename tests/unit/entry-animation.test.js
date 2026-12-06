@@ -23,6 +23,7 @@ test('entryAnimation 是唯一的入场动画声明字段', () => {
   assert.equal(getEntryAnimationId({ entryAnimation: 'burn' }), 'burn')
   assert.equal(getEntryAnimationId({ entryAnimation: ' sunrise ' }), 'sunrise')
   assert.equal(getEntryAnimationId({ entryAnimation: ' tearwave ' }), 'tearwave')
+  assert.equal(getEntryAnimationId({ entryAnimation: ' blastdoor ' }), 'blastdoor')
   assert.equal(getEntryAnimationId({ entryAnimation: '' }), null)
   assert.equal(getEntryAnimationId({ entryAnimation: 42 }), null)
   assert.equal(getEntryAnimationId({}), null)
@@ -84,6 +85,26 @@ test('tearwave 的时序参数按原样透传，不做燃烧文案规范化', ()
   )
 })
 
+test('blastdoor 的时序参数按原样透传，不做燃烧文案规范化', () => {
+  assert.deepEqual(
+    getEntryAnimationOptions(
+      {
+        entryOptions: {
+          chargeDuration: 1000,
+          unlockDuration: 600,
+          openDuration: 1800
+        }
+      },
+      'blastdoor'
+    ),
+    { chargeDuration: 1000, unlockDuration: 600, openDuration: 1800 }
+  )
+  assert.deepEqual(
+    getEntryAnimationOptions({ entryOptions: { lines: '不相关' } }, 'blastdoor'),
+    { lines: '不相关' }
+  )
+})
+
 test('会话去重按动画键分别记录，存储不可用时静默退回播放', () => {
   const storage = createStorage()
   assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-burn'), false)
@@ -91,8 +112,10 @@ test('会话去重按动画键分别记录，存储不可用时静默退回播�
   assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-burn'), true)
   assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-sunrise'), false)
   assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-tearwave'), false)
+  assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-blastdoor'), false)
   markEntryPlayed(storage, 'yuanxing-entry-tearwave')
   assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-tearwave'), true)
+  assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-blastdoor'), false)
   assert.equal(hasPlayedEntry(storage, 'yuanxing-entry-sunrise'), false)
 
   assert.equal(hasPlayedEntry(null, 'yuanxing-entry-burn'), false)
