@@ -20,16 +20,13 @@ env:
   SITE_BASE: /
 
 jobs:
-  deploy:
-    # 只在主仓库部署；fork 上跳过，避免用错误的仓库地址发布
+  build:
+    # 只在主仓库构建；fork 上跳过
     if: github.repository == 'yuanxing689/YuanXingWebsite'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    # secret 放在 job 级，step 的 if 条件才能读到 env.INDEXNOW_KEY
+    runs-on: ubuntu-latest
+    # build 需要生成 IndexNow 文件，deploy 需要提交 IndexNow
     env:
       INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -63,6 +60,21 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+
+  deploy:
+    if: github.repository == 'yuanxing689/YuanXingWebsite'
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+    runs-on: ubuntu-latest
+    steps:
+      # deploy-pages 会立即查询本次 run 的产物列表，索引可能有短暂延迟。
+      # 拆成独立 job 后再留出时间，避免刚上传就报 Found 0 artifact(s)。
+      - name: Wait for Pages artifact index
+        run: sleep 10
 
       - name: Deploy to GitHub Pages
         id: deployment
