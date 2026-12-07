@@ -199,6 +199,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
+import { createBlastdoorSound } from './blastdoorSound'
 
 // 入场动画统一契约：只接收 options，只通过 done 结束。
 // 会话去重、挂载时机和卸载由 GameEntryOverlay 负责，组件本身不碰存储和路由。
@@ -302,6 +303,7 @@ const circuitLayers = computed(() => [
 
 let finishTimer = null
 let doneTimer = null
+let sound = null
 
 function positiveNumber(value, fallback) {
   const parsed = Number(value)
@@ -364,6 +366,16 @@ onMounted(async () => {
     finishTimer = setTimeout(finish, 60)
     return
   }
+  // 开门音效比门叶位移提前 0.4s，让机械声先进入
+  const doorSoundLead = 400
+  sound = createBlastdoorSound({
+    doorDelay: Math.max(0, charge.value + unlock.value - doorSoundLead),
+    circuitDuration: charge.value,
+    gearDuration: charge.value + unlock.value,
+    clangDelay: Math.max(0, charge.value + unlock.value - 600)
+  })
+  const scheduled = sound.start()
+  log('音效', scheduled ? '已安排' : '未启动（可能被自动播放策略拦截）')
   const total = charge.value + unlock.value + open.value + holdAfter.value
   log('总时长', total)
   finishTimer = setTimeout(finish, total)
@@ -372,6 +384,10 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   if (finishTimer) clearTimeout(finishTimer)
   if (doneTimer) clearTimeout(doneTimer)
+  if (sound) {
+    sound.stop()
+    sound = null
+  }
 })
 </script>
 

@@ -26,6 +26,7 @@
 
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { createBurnSound } from './burnSound'
 
 // 入场动画统一契约：只接收 options，只通过 done 结束。
 // 会话去重、挂载时机和卸载由 GameEntryOverlay 负责，组件本身不碰存储和路由。
@@ -51,6 +52,7 @@ let lastT = 0
 let watchdogId = null
 let fadeTimer = null
 let hintTimer = null
+let fireSound = null
 
 let noise
 let sheetCanvas
@@ -481,6 +483,8 @@ function normalizeOrigin(event) {
 function startBurn(event) {
   if (burning || burned.value || fading.value) return
   log('startBurn 触发')
+  if (!fireSound) fireSound = createBurnSound()
+  fireSound.start()
   burning = true
   if (hint.value) hint.value.style.display = 'none'
 
@@ -525,6 +529,7 @@ function finish() {
   fading.value = true
 
   const fade = Number(props.options.fade) > 0 ? Number(props.options.fade) : 700
+  fireSound?.fadeOut(fade)
   fadeTimer = setTimeout(() => {
     burned.value = true
     emit('done')
@@ -566,6 +571,10 @@ onMounted(async () => {
     if (hint.value) hint.value.style.display = 'none'
     fadeTimer = setTimeout(finish, 60)
   }
+  if (!reduceMotion && !fireSound) {
+    fireSound = createBurnSound()
+    fireSound.prepare()
+  }
 })
 
 onBeforeUnmount(() => {
@@ -576,6 +585,10 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
   document.removeEventListener('click', startBurn)
   document.removeEventListener('keydown', onKey)
+  if (fireSound) {
+    fireSound.stop()
+    fireSound = null
+  }
 })
 </script>
 

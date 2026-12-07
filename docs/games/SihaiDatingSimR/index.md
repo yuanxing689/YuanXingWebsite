@@ -10,7 +10,7 @@ cover: /images/games/四海.webp
 draft: false
 entryAnimation: blastdoor
 entryOptions:
-  chargeDuration: 1600
+  chargeDuration: 3030
   unlockDuration: 600
   openDuration: 1600
 ---
