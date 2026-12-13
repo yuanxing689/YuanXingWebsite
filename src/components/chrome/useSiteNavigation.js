@@ -40,8 +40,7 @@ export function useSiteNavigation({
   scrollProgress,
   isHome,
   activeSection,
-  homeHref = null,
-  language = null
+  homeHref = null
 }) {
   const navigationSections = computed(() =>
     [...(toValue(sections) || [])]
@@ -53,26 +52,6 @@ export function useSiteNavigation({
         scattered: SECTION_POSITIONS[section.id]
       }))
   )
-  const languageEntry = computed(() => {
-    const item = toValue(language)
-    if (!item) return null
-    return {
-      id: 'language',
-      label: item.label || '中 / EN',
-      href: item.href || '#',
-      language: true,
-      active: false,
-      scattered: {
-        desktop: { x: 0.96, y: 0.12 },
-        mobile: { x: 0.87, y: 0.18 }
-      }
-    }
-  })
-  const navigationEntries = computed(() => [
-    ...navigationSections.value,
-    ...(languageEntry.value ? [languageEntry.value] : [])
-  ])
-
   /** @type {import('vue').ComputedRef<SiteNavigationItem[]>} */
   const items = computed(() => {
     const { width, height } = viewport.value
@@ -80,11 +59,10 @@ export function useSiteNavigation({
     const easedProgress = smoothstep(progress)
     const mobile = width <= MOBILE_BREAKPOINT
 
-    return navigationEntries.value.map((section, index) => {
+    return navigationSections.value.map((section, index) => {
       const scattered = mobile ? section.scattered.mobile : section.scattered.desktop
       const settledX = mobile
-        // 手机底栏按全部导航项（含语言切换）等距分布。
-        ? (index + 0.5) / navigationEntries.value.length
+        ? (index + 0.5) / navigationSections.value.length
         : (width - DESKTOP_NAVIGATION_RIGHT_OFFSET + index * DESKTOP_NAVIGATION_SPACING) / width
       const settledY = mobile
         ? height - MOBILE_NAVIGATION_CENTER_OFFSET
@@ -95,9 +73,7 @@ export function useSiteNavigation({
       return {
         id: section.id,
         label: section.label,
-        href: section.language
-          ? section.href
-          : `${toValue(homeHref) || toSiteHref('/')}#${section.id}`,
+        href: `${toValue(homeHref) || toSiteHref('/')}#${section.id}`,
         active: isHome.value && activeSection.value === section.id,
         x,
         y: yPixels / Math.max(height, 1)

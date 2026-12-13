@@ -6,7 +6,7 @@ import { useSiteLocale } from './useSiteLocale.js'
 
 /**
  * 语言切换的目标地址与显示信息。
- * 语言项由 `useSiteNavigation` 作为第四个导航项渲染，因此这里只负责
+ * 语言按钮复用导航星的 3D 场景，但本身不属于导航项；这里只负责
  * 路径映射和短标签，不直接产出 DOM。
  */
 export function useLanguageSwitch() {

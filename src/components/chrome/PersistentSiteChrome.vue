@@ -7,7 +7,7 @@ import { usePersistentCosmicScenes } from '../../visuals/cosmos/usePersistentCos
 import { useSiteNavigation } from './useSiteNavigation.js'
 import SiteBrandButton from './SiteBrandButton.vue'
 import SiteNavigation from './SiteNavigation.vue'
-import { useLanguageSwitch } from '../../i18n/useLanguageSwitch.js'
+import SiteLanguageSwitch from './SiteLanguageSwitch.vue'
 
 const LOGO_HANDOFF_START = 0.58
 const LOGO_HANDOFF_END = 0.82
@@ -72,9 +72,9 @@ const mainCanvasRef = ref(null)
 const navigationCanvasRef = ref(null)
 const heroTargetRef = ref(null)
 const wordmarkRef = ref(null)
+const languageSwitchRef = ref(null)
 const brandTransitioning = ref(false)
 let brandTransitionCount = 0
-const languageSwitch = useLanguageSwitch()
 
 const {
   items: navigationItems
@@ -84,12 +84,7 @@ const {
   scrollProgress: computed(() => props.scrollProgress),
   isHome: computed(() => props.home),
   activeSection: computed(() => props.activeSection),
-  homeHref: computed(() => props.brandHref),
-  language: computed(() => ({
-    id: 'language',
-    label: languageSwitch.itemLabel.value,
-    href: languageSwitch.targetHref.value
-  }))
+  homeHref: computed(() => props.brandHref)
 })
 
 const brandGeometry = computed(() => getBrandGeometry({
@@ -133,7 +128,10 @@ function getMainLogoOpacity() {
 }
 
 function getNavigationItems() {
-  return navigationItems.value
+  return [
+    ...navigationItems.value,
+    languageSwitchRef.value?.getStarElement?.()
+  ].filter(Boolean)
 }
 
 function handleItemSelect(event, item) {
@@ -245,6 +243,11 @@ defineExpose({
       :locked="locked"
       :show-fallback="navigationSceneFailed"
       @item-select="handleItemSelect"
+    />
+
+    <SiteLanguageSwitch
+      ref="languageSwitchRef"
+      :fallback="navigationSceneFailed"
     />
   </div>
 </template>

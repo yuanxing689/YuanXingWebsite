@@ -201,14 +201,6 @@ function forwardItemSelect(event, item) {
     height: 48px;
   }
 
-  .star-navigation__link[data-section-link='language'] .star-navigation__label {
-    left: 50%;
-    top: auto;
-    bottom: calc(100% + 4px);
-    text-align: center;
-    transform: translateX(-50%);
-  }
-
   .star-navigation__label {
     top: auto;
     left: 50%;

@@ -55,20 +55,20 @@ test('i18n：英文游戏页保留中文正文与中文页标题', async ({ page
   await page.goto('/en/games/markskeys/?motion=off')
 
   await expect(
-    page.locator(`${NAVIGATION} a[data-section-link="language"]`)
+    page.locator('a.site-language-switch')
   ).toHaveCount(1)
   await expect(page.locator('.game-article-hero__title')).toHaveText('马克的钥匙')
   await expect(page.locator('.game-article-hero__status')).toHaveText('Released')
   await expect(page.locator('.game-article-body')).toContainText('我们的生命太过短暂')
   await expect(
-    page.locator(`${NAVIGATION} a[data-section-link="language"]`)
+    page.locator('a.site-language-switch')
   ).toHaveAttribute('href', '/games/markskeys/')
 })
 
 test('i18n：语言切换在详情页正确映射', async ({ page }) => {
   await page.goto('/games/Silverstone/?motion=off')
   await expect(
-    page.locator(`${NAVIGATION} a[data-section-link="language"]`)
+    page.locator('a.site-language-switch')
   ).toHaveAttribute(
     'href',
     '/en/games/Silverstone/'
@@ -76,7 +76,7 @@ test('i18n：语言切换在详情页正确映射', async ({ page }) => {
 
   await page.goto('/en/games/Silverstone/?motion=off')
   await expect(
-    page.locator(`${NAVIGATION} a[data-section-link="language"]`)
+    page.locator('a.site-language-switch')
   ).toHaveAttribute(
     'href',
     '/games/Silverstone/'
@@ -91,7 +91,7 @@ test('i18n：英文 404 使用英文 UI', async ({ page }) => {
     'This star is not on the star map'
   )
   await expect(
-    page.locator(`${NAVIGATION} a[data-section-link="language"]`)
+    page.locator('a.site-language-switch')
   ).toHaveAttribute(
     'href',
     '/'
