@@ -58,7 +58,7 @@
 | 英文首页入口 | `docs/en/index.md` | 英文 title、description |
 | 首页游戏/链接 section | `docs/en/home/games.md`、`docs/en/home/links.md` | 标题、导航标签、正文翻译 |
 | UI 文案 | `src/i18n/messages.js` | 导航、按钮、状态、404、轮播、空状态 |
-| 语言切换 | `src/components/chrome/SiteLanguageSwitch.vue` | 导航栏右侧内嵌 `✦ 中 / EN` 文字按钮，当前语言高亮 |
+| 语言切换 | `src/i18n/useLanguageSwitch.js` | 作为第四个导航项，复用 3D 星星与导航标签布局 |
 
 ### 3.2 暂时冻结、保持中文原文的内容
 
@@ -286,10 +286,10 @@ export const messages = {
 
 ### 4.6 语言切换
 
-新增 `src/components/chrome/SiteLanguageSwitch.vue`：
+新增 `src/i18n/useLanguageSwitch.js`，并由 `useSiteNavigation` 追加第四个导航项：
 
-- 作为导航栏右侧的轻量文字按钮：`✦ 中 / EN`，与导航标签共用字体、字距和发光规则。
-- 当前语言高亮，另一语言降为弱化色；移动端作为底部导航玻璃的第四个等距槽位。
+- 语言项与三个 section 使用同一套 `.star-navigation__link`、3D 低模星和标签布局；标签为 `中 / EN`。
+- 桌面与移动端都按第四个等距槽位分布；移动端标签位于星星上方，避免超出底部玻璃。
 - 通过 `toSitePath(route.path)` 去掉部署 base 后映射：
   - `/` ↔ `/en/`
   - `/games/<slug>/` ↔ `/en/games/<slug>/`
@@ -330,7 +330,7 @@ docs/.vitepress/data/home.en.data.js
 docs/.vitepress/data/games.en.data.js
 src/i18n/messages.js
 src/i18n/useUiMessages.js
-src/components/chrome/SiteLanguageSwitch.vue
+src/i18n/useLanguageSwitch.js
 tests/e2e/i18n.spec.js
 tests/unit/i18n.test.js
 ```
@@ -393,7 +393,7 @@ docs/games/<slug>/images/ → docs/public/images/games/wiki/<slug>/
 2. 修改 `useSiteRouteTransitions`、`useHomeHistory`、`useSiteNavigation`、`PersistentSiteChrome`、`NotFoundPage`。
 3. 新增 `src/i18n/messages.js`、`useUiMessages.js`。
 4. 逐个替换组件 UI 文案。
-5. 新增 `SiteLanguageSwitch.vue` 并挂到持久导航层。
+5. 新增 `useLanguageSwitch.js`，由 `useSiteNavigation` 追加第四个导航项。
 
 ### Phase 3：英文内容骨架
 

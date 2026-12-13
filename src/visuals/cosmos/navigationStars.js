@@ -49,6 +49,15 @@ const NAVIGATION_VARIANTS = [
     intensity: 0.82,
     tint: [1, 0.96, 0.92],
     depth: -0.015
+  },
+  {
+    phase: 5.4,
+    tiltX: -0.14,
+    tiltY: -0.1,
+    scale: 0.92,
+    intensity: 0.86,
+    tint: [0.96, 0.98, 1],
+    depth: 0.008
   }
 ]
 
@@ -201,7 +210,7 @@ function createNavigationGeometry() {
   })
 }
 
-export function createNavigationStarField({ count = 3 } = {}) {
+export function createNavigationStarField({ count = 4 } = {}) {
   const baseGeometry = createNavigationGeometry()
   const starGeometry = baseGeometry.clone()
   const phases = new Float32Array(count)
@@ -431,7 +440,7 @@ export function createNavigationStarUpdater(field) {
     const worldWidth = camera.right - camera.left
     const worldHeight = camera.top - camera.bottom
 
-    targets.slice(0, 3).forEach((target, index) => {
+    targets.slice(0, 4).forEach((target, index) => {
       if (!target) return
 
       const variant = field.variants[index % field.variants.length]

@@ -214,7 +214,7 @@ test('品牌按钮只触发一次整体视觉淡出淡入', async ({ page }) => 
   ).toHaveCount(0)
 })
 
-test('WebGL 正常时不显示降级星，真实失败时显示三颗降级星', async ({ page }) => {
+test('WebGL 正常时不显示降级星，真实失败时显示四颗降级星', async ({ page }) => {
   await openHome(page)
   await expect(page.locator('.star-navigation__fallback')).toHaveCount(0)
 
@@ -234,7 +234,7 @@ test('WebGL 正常时不显示降级星，真实失败时显示三颗降级星',
 
   await page.goto('/?intro=off')
   await waitForHomeReady(page)
-  await expect(page.locator('.star-navigation__fallback')).toHaveCount(3)
+  await expect(page.locator('.star-navigation__fallback')).toHaveCount(4)
 
   const snapshot = await readCosmicSnapshot(page)
   expect(snapshot.mainSceneFailed).toBe(true)

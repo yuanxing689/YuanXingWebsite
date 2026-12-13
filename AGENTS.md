@@ -322,6 +322,6 @@ src/features/games/entry/
 - 英文页面镜像放在 `docs/en/`，目录层级和中文保持一致；`docs/en/games/<slug>/index.md` 对应 `/en/games/<slug>/`。
 - 英文 UI 文案统一放在 `src/i18n/messages.js`，组件通过 `useUiMessages()` 读取；不要把 UI 文案写进 Markdown。
 - 首页路径必须统一使用 `homeHref`（`/` 或 `/en/`），不要在 `useSiteRouteTransitions`、`useHomeHistory`、`useSiteNavigation` 或 404 里重新写死根路径。
-- 语言切换使用 `SiteLanguageSwitch.vue`，通过整页导航切换 locale；不要用客户端状态在同一页面里切换语言。
+- 语言切换使用 `useLanguageSwitch.js` 计算目标地址，并由 `useSiteNavigation` 作为第四个导航项渲染；它复用导航星与标签布局，点击后使用整页导航切换 locale。
 - 游戏详情 Wiki 和首页「关于我们」翻译定稿前，`docs/en` 对应内容保持与中文原文一致；翻译定稿后替换英文文件，不改变路由和导航代码。
 - 正文图片统一放在 `docs/public/images/games/wiki/<slug>/`，中英文共用，不要按语言复制图片。

@@ -256,6 +256,8 @@ export function useSiteRouteTransitions({
   }
 
   async function handleSectionNavigation(event, item) {
+    if (item.id === 'language') return
+
     if (
       event.button !== 0 ||
       event.metaKey ||

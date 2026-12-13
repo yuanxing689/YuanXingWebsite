@@ -1,6 +1,5 @@
 <script setup>
 import { useUiMessages } from '../../i18n/useUiMessages.js'
-import SiteLanguageSwitch from './SiteLanguageSwitch.vue'
 
 defineProps({
   items: {
@@ -75,7 +74,6 @@ function forwardItemSelect(event, item) {
       </span>
       <span class="star-navigation__label">{{ item.label }}</span>
     </a>
-    <SiteLanguageSwitch v-if="glassVisible" />
   </nav>
 </template>
 
@@ -201,6 +199,14 @@ function forwardItemSelect(event, item) {
   .star-navigation__link {
     width: 48px;
     height: 48px;
+  }
+
+  .star-navigation__link[data-section-link='language'] .star-navigation__label {
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + 4px);
+    text-align: center;
+    transform: translateX(-50%);
   }
 
   .star-navigation__label {
