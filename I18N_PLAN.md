@@ -255,7 +255,7 @@ export const messages = {
     brandHomeLabel: 'Back to YuanXing Federation home',
     gameStatus: {
       planned: 'Planned',
-      translating: 'In translation',
+      translating: 'translating',
       released: 'Released',
       paused: 'Paused',
       unknown: 'Status pending'

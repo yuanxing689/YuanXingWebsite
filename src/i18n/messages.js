@@ -44,7 +44,7 @@ export const messages = {
     gameCoverAlt: (title) => `${title} cover`,
     gameStatus: {
       planned: 'Planned',
-      translating: 'In translation',
+      translating: 'translating',
       released: 'Released',
       paused: 'Paused',
       unknown: 'Status pending'

@@ -28,7 +28,7 @@ test('i18n：英文 UI 文案与状态标签使用英文', () => {
   assert.equal(getMessages('en').navAriaLabel, 'Main navigation')
   assert.equal(getMessages('en').languageSwitchLabel, '简体中文')
   assert.equal(getGameStatusLabel('released', 'en'), 'Released')
-  assert.equal(getGameStatusLabel('translating', 'en'), 'In translation')
+  assert.equal(getGameStatusLabel('translating', 'en'), 'translating')
   assert.equal(getGameStatusLabel('unknown-status', 'en'), 'unknown-status')
 })
 
