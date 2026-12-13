@@ -2,6 +2,10 @@
 import { computed, ref, toValue } from 'vue'
 import { getGlassSurfaceStyle, toCssLength } from './chromeLayout.js'
 import { useLanguageSwitch } from '../../i18n/useLanguageSwitch.js'
+import {
+  getEntrySessionStorage,
+  markEntrySkip
+} from '../../features/games/entry/entrySession.js'
 
 const props = defineProps({
   fallback: {
@@ -72,6 +76,7 @@ function handleLanguageClick(event) {
   }
 
   event.preventDefault()
+  markEntrySkip(getEntrySessionStorage())
   window.location.assign(getTargetHref())
 }
 

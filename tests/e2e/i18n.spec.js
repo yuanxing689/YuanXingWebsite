@@ -54,6 +54,18 @@ test('i18n：语言切换使用当前首页板块的 hash', async ({ page }) => 
   await expect(page).toHaveURL(/\/#about$/)
 })
 
+test('i18n：语言切换不重播游戏入场动画', async ({ page }) => {
+  await page.goto('/games/markskeys/?motion=off')
+  await expect(page.locator('.burn-intro')).toHaveCount(1)
+
+  await page.evaluate(() => {
+    document.querySelector('a.site-language-switch').click()
+  })
+  await page.waitForURL(/\/en\/games\/markskeys\//)
+
+  await expect(page.locator('.burn-intro')).toHaveCount(0)
+})
+
 test('i18n：英文游戏详情页全部可访问', async ({ page }) => {
   for (const slug of GAME_SLUGS) {
     const response = await page.goto(`/en/games/${encodeURIComponent(slug)}/?motion=off`)
