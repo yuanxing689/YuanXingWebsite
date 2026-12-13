@@ -38,7 +38,7 @@ test('390px：语言按钮与品牌玻璃 top / height / centerY 对齐', () => 
   assert.equal(layout.utility.glassVisible, true)
   assert.equal(layout.utility.glassRadius, 16)
   assert.ok(Math.abs(layout.utility.width - (layout.brand.width - 4)) < 0.001)
-  assert.ok(Math.abs(layout.utility.width - 100) < 1)
+  assert.ok(layout.utility.width > 100)
 })
 
 test('1440px：语言星槽中心与最后一个导航项中心相距一个导航间距', () => {

@@ -173,7 +173,7 @@ defineExpose({
   gap: 2px;
   color: #8b97b8;
   font-family: 'Smiley Sans', 'Microsoft YaHei', 'PingFang SC', sans-serif;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 400;
   font-synthesis: none;
   letter-spacing: 0.06em;
