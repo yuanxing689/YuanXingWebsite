@@ -3,7 +3,7 @@ type: game
 id: UNDER|HEAVEN
 title: 天堂下
 titleTemplate: true
-description: 天堂下（Under | Haven）汉化Wiki
+description: Under | Haven Sinicized Wiki
 status: translating
 order: 20
 cover: /images/games/天堂下.webp

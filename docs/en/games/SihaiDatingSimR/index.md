@@ -3,7 +3,7 @@ type: game
 id: SihaiDatingSimR
 title: 四海的遗产
 titleTemplate: true
-description: 四海（SihaiDatingSimR）汉化Wiki
+description: SihaiDatingSimR Sinicized Wiki
 status: translating
 order: 30
 cover: /images/games/四海.webp

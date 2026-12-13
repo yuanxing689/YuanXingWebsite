@@ -1,6 +1,6 @@
 ---
 id: about
-title: 元星联邦汉化组
+title: YuanXing Sinicization Group
 navLabel: About
 order: 10
 ---

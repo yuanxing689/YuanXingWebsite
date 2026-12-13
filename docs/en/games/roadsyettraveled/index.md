@@ -3,7 +3,7 @@ type: game
 id: roadsyettraveled
 title: 未行之途
 titleTemplate: true
-description: 未行之途（Roads Yet Traveled）汉化Wiki
+description: Roads Yet Traveled Sinicized Wiki
 status: translating
 order: 10
 cover: /images/games/未行之途.webp

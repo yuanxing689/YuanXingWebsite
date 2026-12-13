@@ -3,7 +3,7 @@ type: game
 id: FELICITY
 title: FELICITY
 titleTemplate: true
-description: FELICITY，一个微恐FVN
+description: FELICITY，a slightly scary FVN
 status: translating
 order: 40
 cover: /images/games/FELICITY.webp

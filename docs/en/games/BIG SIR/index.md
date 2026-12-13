@@ -1,9 +1,9 @@
 ---
 type: game
 id: big sir
-title: 大鸡巴先生
+title: Bid Sir
 titleTemplate: true
-description: 大鸡巴先生的（big sir）汉化Wiki
+description: big sir Sinicized Wiki
 status: released
 order: 100
 cover: /images/games/BIG.webp

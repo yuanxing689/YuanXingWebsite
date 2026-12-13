@@ -3,7 +3,7 @@ type: game
 id: Mark's Keys
 title: 马克的钥匙
 titleTemplate: true
-description: 马克的钥匙（Mark's Keys）汉化Wiki
+description: Mark's Keys Sinicized Wiki
 status: released
 order: 90
 cover: /images/games/马克的钥匙.webp

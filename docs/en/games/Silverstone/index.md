@@ -3,7 +3,7 @@ type: game
 id: Silverstone
 title: 银石镇
 titleTemplate: true
-description: 银石镇（Silverstone）汉化Wiki
+description: Silverstone Sinicized Wiki
 status: translating
 order: 60
 cover: /images/games/银石.webp
