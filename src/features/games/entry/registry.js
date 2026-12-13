@@ -20,7 +20,6 @@ export const ENTRY_ANIMATION_REGISTRY = Object.freeze({
     component: BurnEntry,
     defaults: {
       lines: ['我们的生命太过短暂', '没有那么多时间可供憎恨'],
-      hint: '点 击 点 燃',
       autoScroll: false,
       debug: false,
       oncePerSession: false

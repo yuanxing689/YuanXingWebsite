@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useData } from 'vitepress'
 import {
   useNavigationCoordinator
 } from '../../../app/navigation/navigationCoordinator.js'
@@ -14,18 +13,15 @@ import {
   getGameCardKey
 } from '../gameCarouselState.js'
 import { TRANSITION_STRATEGIES } from '../../../app/navigation/contracts.js'
-import { useUiMessages } from '../../../i18n/useUiMessages.js'
 
 const props = defineProps({
   game: { type: Object, required: true },
   active: { type: Boolean, default: false },
   transitionKey: { type: String, default: '' }
 })
-const { localeIndex } = useData()
-const ui = useUiMessages()
 
 const statusLabel = computed(
-  () => getGameStatusLabel(props.game.status, localeIndex.value)
+  () => getGameStatusLabel(props.game.status)
 )
 const transitionId = computed(() => {
   const source = String(props.game.id || props.game.url || props.game.title)
@@ -121,7 +117,7 @@ function handleNavigate(event) {
           v-if="game.cover"
           class="game-card__cover"
           :src="toSiteHref(game.cover)"
-          :alt="ui.gameCoverAlt(game.title)"
+          :alt="`${game.title} 封面`"
           loading="lazy"
           decoding="async"
         />

@@ -1,8 +1,4 @@
 <script setup>
-import { computed } from 'vue'
-import { useUiMessages } from '../../i18n/useUiMessages.js'
-import { getGlassSurfaceStyle } from './chromeLayout.js'
-
 const props = defineProps({
   href: {
     type: String,
@@ -23,23 +19,17 @@ const props = defineProps({
   glassVisible: {
     type: Boolean,
     default: true
-  },
-  glassSurface: {
-    type: Object,
-    required: true
   }
 })
 
 const emit = defineEmits(['brand-select'])
-const ui = useUiMessages()
-const glassStyle = computed(() => getGlassSurfaceStyle(props.glassSurface))
 </script>
 
 <template>
   <div
     class="brand-glass"
     :class="{ 'brand-glass--visible': glassVisible }"
-    :style="[layoutStyle, glassStyle]"
+    :style="layoutStyle"
     aria-hidden="true"
   />
 
@@ -54,14 +44,14 @@ const glassStyle = computed(() => getGlassSurfaceStyle(props.glassSurface))
     target="_self"
     :tabindex="markOpacity > 0.02 ? 0 : -1"
     :aria-hidden="markOpacity > 0.02 ? undefined : true"
-    :aria-label="ui.brandHomeLabel"
+    aria-label="返回元星联邦首页"
     data-site-brand
     @click="emit('brand-select', $event)"
   >
     <img
       class="brand-home__mark"
       :src="markSrc"
-      :alt="ui.brandAlt"
+      alt="元星联邦"
       aria-hidden="true"
       decoding="async"
     />
@@ -113,12 +103,18 @@ const glassStyle = computed(() => getGlassSurfaceStyle(props.glassSurface))
     position: fixed;
     z-index: 2;
     display: block;
-    border: var(--chrome-glass-border);
+    border: 1px solid rgba(157, 185, 255, 0.18);
     border-radius: 16px;
-    background: var(--chrome-glass-background);
-    box-shadow: var(--chrome-glass-box-shadow);
-    backdrop-filter: var(--chrome-glass-backdrop-filter);
-    -webkit-backdrop-filter: var(--chrome-glass-webkit-backdrop-filter);
+    background: linear-gradient(
+      180deg,
+      rgba(9, 18, 42, 0.72),
+      rgba(5, 11, 28, 0.52)
+    );
+    box-shadow:
+      0 14px 44px rgba(1, 5, 18, 0.3),
+      inset 0 1px 0 rgba(217, 232, 255, 0.06);
+    backdrop-filter: blur(18px) saturate(125%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
     opacity: 0;
     pointer-events: none;
     transition: opacity 220ms ease;

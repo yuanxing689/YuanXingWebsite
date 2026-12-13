@@ -23,9 +23,7 @@ export function useHomePageState({ isHome }) {
       height: window.innerHeight
     }
     navigationViewport.value = {
-      // 导航层是 body 内固定定位，宽度按 body 客户区计算才能和实际容器一致；
-      // 直接用 innerWidth 会在出现滚动条时把导航项的百分比坐标算大约 15px。
-      width: document.body?.clientWidth || window.innerWidth,
+      width: window.visualViewport?.width ?? window.innerWidth,
       height: window.visualViewport?.height ?? window.innerHeight
     }
   }

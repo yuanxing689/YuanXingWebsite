@@ -8,12 +8,10 @@ import {
   returningGameKey,
   signalGameCarouselReady
 } from '../gameCarouselState.js'
-import { useUiMessages } from '../../../i18n/useUiMessages.js'
 
 const props = defineProps({
   games: { type: Array, default: () => [] }
 })
-const ui = useUiMessages()
 
 const viewportRef = ref(null)
 const trackRef = ref(null)
@@ -428,7 +426,7 @@ onBeforeUnmount(() => {
     class="game-carousel"
     role="region"
     aria-roledescription="carousel"
-    :aria-label="ui.carouselAriaLabel"
+    aria-label="汉化游戏列表"
     @focusin="handleFocusIn"
     @keydown="handleKeydown"
   >
@@ -456,7 +454,7 @@ onBeforeUnmount(() => {
     </div>
 
     <p class="game-carousel__status" aria-live="polite">
-      {{ activeGame ? ui.currentGame(activeGame.title) : '' }}
+      {{ activeGame ? `当前游戏：${activeGame.title}` : '' }}
     </p>
   </div>
 </template>

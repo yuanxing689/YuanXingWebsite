@@ -23,16 +23,11 @@ export function useSiteApplication({
   route,
   frontmatter,
   page,
-  site,
-  localeIndex
+  site
 }) {
   const siteChromeRef = ref(null)
   const navigationContexts = createNavigationContextStore()
-  const localeHomePath = computed(
-    () => localeIndex?.value === 'en' ? '/en/' : '/'
-  )
-  const homeHref = computed(() => toSiteHref(localeHomePath.value))
-  const siteHomePath = computed(() => normalizeSitePath(homeHref.value))
+  const siteHomePath = computed(() => normalizeSitePath(toSiteHref('/')))
   const isHome = computed(() => {
     const homePath = siteHomePath.value
     if (normalizeSitePath(route.path) === homePath) return true
@@ -84,8 +79,7 @@ export function useSiteApplication({
     pendingSection,
     setPendingSection,
     clearPendingSection,
-    navigationContexts,
-    homeHref
+    navigationContexts
   })
   const {
     routeLeaving,
@@ -104,8 +98,7 @@ export function useSiteApplication({
     resumeHomeAlignment: resumeAutoAlignment,
     waitForHomeVisuals: prepareHomeVisualsBeforeNavigation,
     homeHistory,
-    navigationContexts,
-    homeHref
+    navigationContexts
   })
 
   function waitForChromeVisuals() {
@@ -192,8 +185,7 @@ export function useSiteApplication({
     handleNavigationSceneError,
     handleSectionNavigation,
     handleBrandSelect,
-    homeHref,
-    brandHref: homeHref,
+    brandHref: toSiteHref('/'),
     brandMarkSrc: toSiteHref('/images/brand/logo-mark.png')
   }
 }

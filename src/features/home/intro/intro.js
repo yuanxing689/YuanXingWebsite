@@ -107,12 +107,11 @@ export function initIntro({ scene, onComplete }) {
     .add(scene.intro, { ringReveal: 1.25, duration: 1400, ease: 'outCubic' }, 1150)
     .add(scene.intro, { ribbon: 1, duration: 1300, ease: 'inOutSine' }, 1200)
 
-  // 主星亮到一半后，四颗导航星依次显现；其余环带、字标和背景时间轴保持不变
+  // 主星亮到一半后，三颗导航星依次显现；其余环带、字标和背景时间轴保持不变
   timeline
     .add(scene.intro, { nav1: 1, duration: 420, ease: 'outCubic' }, 900)
     .add(scene.intro, { nav2: 1, duration: 420, ease: 'outCubic' }, 1080)
     .add(scene.intro, { nav3: 1, duration: 420, ease: 'outCubic' }, 1260)
-    .add(scene.intro, { nav4: 1, duration: 420, ease: 'outCubic' }, 1440)
 
   // ④ 光从字标中间上方展开，把字标由暗到亮照亮（3.3s 前完成）
   timeline
