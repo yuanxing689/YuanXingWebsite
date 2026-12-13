@@ -18,7 +18,13 @@ const props = defineProps({
   }
 })
 
-const { isEnglish, label, targetLang, targetHref } = useLanguageSwitch()
+const {
+  isEnglish,
+  label,
+  targetLang,
+  targetHref,
+  getTargetHref
+} = useLanguageSwitch()
 const starRef = ref(null)
 const activeLayout = computed(() => toValue(props.layout) || {})
 
@@ -51,6 +57,24 @@ const starSlotStyle = computed(() => ({
   height: toCssLength(activeLayout.value.starSlot)
 }))
 
+function handleLanguageClick(event) {
+  // 首页滚动只更新 history.replaceState，不会触发 hashchange；
+  // 点击时重新取当前 hash，避免一直使用初次渲染时的 #games。
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return
+  }
+
+  event.preventDefault()
+  window.location.assign(getTargetHref())
+}
+
 // 3D 导航星场景通过描述对象定位语言按钮的独立星星，不把 DOM 直接混进导航项。
 defineExpose({
   getStarTarget: () => {
@@ -80,6 +104,7 @@ defineExpose({
     :lang="targetLang"
     :aria-label="label"
     :title="label"
+    @click="handleLanguageClick"
   >
     <span
       ref="starRef"

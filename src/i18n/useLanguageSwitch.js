@@ -20,7 +20,7 @@ export function useLanguageSwitch() {
   const label = computed(() => ui.value.languageSwitchLabel)
   const itemLabel = computed(() => '中 / EN')
 
-  const targetHref = computed(() => {
+  function getTargetHref() {
     const currentPath = toSitePath(route.path || '/')
     let nextPath
 
@@ -36,13 +36,18 @@ export function useLanguageSwitch() {
 
     const hash = typeof window !== 'undefined' ? window.location.hash : ''
     return `${toSiteHref(nextPath)}${hash}`
-  })
+  }
+
+  // 供按钮在点击时重新读取当前 hash；首页滚动会直接 replaceState，
+  // computed 不会因为 window.location.hash 变化而自动失效。
+  const targetHref = computed(() => getTargetHref())
 
   return {
     isEnglish,
     targetLang,
     label,
     itemLabel,
+    getTargetHref,
     targetHref
   }
 }
