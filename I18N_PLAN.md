@@ -58,7 +58,7 @@
 | 英文首页入口 | `docs/en/index.md` | 英文 title、description |
 | 首页游戏/链接 section | `docs/en/home/games.md`、`docs/en/home/links.md` | 标题、导航标签、正文翻译 |
 | UI 文案 | `src/i18n/messages.js` | 导航、按钮、状态、404、轮播、空状态 |
-| 语言切换 | `src/components/chrome/SiteLanguageSwitch.vue` | 中文页显示 English，英文页显示 简体中文 |
+| 语言切换 | `src/components/chrome/SiteLanguageSwitch.vue` | 导航栏右侧内嵌 `✦ 中 / EN` 文字按钮，当前语言高亮 |
 
 ### 3.2 暂时冻结、保持中文原文的内容
 
@@ -288,7 +288,8 @@ export const messages = {
 
 新增 `src/components/chrome/SiteLanguageSwitch.vue`：
 
-- 固定在右上角，中文页显示 `English`，英文页显示 `简体中文`。
+- 作为导航栏右侧的轻量文字按钮：`✦ 中 / EN`，与导航标签共用字体、字距和发光规则。
+- 当前语言高亮，另一语言降为弱化色；移动端作为底部导航玻璃的第四个等距槽位。
 - 通过 `toSitePath(route.path)` 去掉部署 base 后映射：
   - `/` ↔ `/en/`
   - `/games/<slug>/` ↔ `/en/games/<slug>/`

@@ -329,7 +329,7 @@ draft: false
 - 英文页面放在 `docs/en/`，目录结构与中文保持镜像；`docs/en/games/<slug>/index.md` 对应 `/en/games/<slug>/`。
 - 英文 UI 文案放在 `src/i18n/messages.js`，不要写进 Markdown 页面。
 - 目前游戏详情 Wiki 和首页「关于我们」的翻译尚未定稿，英文页暂时复制中文原文；翻译定稿后替换 `docs/en/games/**` 和 `docs/en/home/about.md` 即可。
-- 语言切换在页面右上角；切换英文时使用整页导航，首页会保留 hash。
+- 语言切换位于导航栏右侧（移动端为底部导航玻璃的第四个等距槽位），以 `✦ 中 / EN` 文字按钮显示当前语言；切换英文时使用整页导航，首页会保留 hash。
 - 完整方案与实施阶段见 [I18N_PLAN.md](./I18N_PLAN.md)。
 
 ### 品牌和导航资源

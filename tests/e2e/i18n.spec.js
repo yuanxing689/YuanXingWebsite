@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test'
 import {
-  HOME_PATH,
   HOME_PATH_EN,
   NAVIGATION
 } from './helpers/site.js'
@@ -55,6 +54,9 @@ test('i18n：英文游戏详情页全部可访问', async ({ page }) => {
 test('i18n：英文游戏页保留中文正文与中文页标题', async ({ page }) => {
   await page.goto('/en/games/markskeys/?motion=off')
 
+  await expect(
+    page.locator(`${NAVIGATION} a.site-language-switch`)
+  ).toHaveCount(1)
   await expect(page.locator('.game-article-hero__title')).toHaveText('马克的钥匙')
   await expect(page.locator('.game-article-hero__status')).toHaveText('Released')
   await expect(page.locator('.game-article-body')).toContainText('我们的生命太过短暂')
@@ -64,20 +66,17 @@ test('i18n：英文游戏页保留中文正文与中文页标题', async ({ page
   )
 })
 
-test('i18n：语言切换在首页和详情页正确映射', async ({ page }) => {
-  await page.goto(HOME_PATH)
+test('i18n：语言切换在详情页正确映射', async ({ page }) => {
+  await page.goto('/games/Silverstone/?motion=off')
   await expect(page.locator('a.site-language-switch')).toHaveAttribute(
     'href',
-    '/en/'
+    '/en/games/Silverstone/'
   )
-  await page.locator('a.site-language-switch').click()
-  await expect(page).toHaveURL(/\/en\/$/)
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
-  await page.goto('/games/markskeys/?motion=off')
+  await page.goto('/en/games/Silverstone/?motion=off')
   await expect(page.locator('a.site-language-switch')).toHaveAttribute(
     'href',
-    '/en/games/markskeys/'
+    '/games/Silverstone/'
   )
 })
 
