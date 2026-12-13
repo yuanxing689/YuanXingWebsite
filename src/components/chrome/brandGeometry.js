@@ -19,33 +19,9 @@ function getBrandLayout(viewport) {
     logoCenterX: insetX + logoSize / 2,
     logoCenterY: insetY + logoSize / 2,
     wordmarkLeft: insetX + logoSize + gap,
-    // 收拢字标比桌面导航标签（0.9375rem / 15px）大一号。字标用的是低饱和
-    // 蓝色渐变，同字号下比亮色的导航标签显得更轻，需要 16px 才撑住体量。
-    wordmarkFontSize: compact ? 15 : 16
-  }
-}
-
-// 得意黑下「元星联邦」的步进系数：4 个汉字 × 0.8 + 5 段 × 0.14 = 3.9。
-// Latin 的 YuanXing 实测宽度约为 4.48em（含 letter-spacing / padding），
-// 英文页必须按这个系数展开玻璃，否则品牌字标会超出毛玻璃。
-function getWordmarkWidthFactor(wordmark) {
-  return wordmark === 'YuanXing' ? 4.48 : 3.9
-}
-
-// 品牌玻璃的数值几何：既是 SiteBrandButton 的定位来源，也供 chromeLayout 复用。
-function createBrandGlass(layout, wordmark = '元星联邦') {
-  const wordmarkWidth =
-    layout.wordmarkFontSize * getWordmarkWidthFactor(wordmark)
-  const top = layout.insetY - BRAND_PADDING
-  const height = layout.logoSize + BRAND_PADDING * 2
-
-  return {
-    top,
-    left: layout.insetX - BRAND_PADDING,
-    width:
-      layout.wordmarkLeft - layout.insetX + wordmarkWidth + BRAND_PADDING * 2,
-    height,
-    centerY: top + height / 2
+    // 收拢字标比桌面导航标签（0.8125rem / 13px）大一号。字标用的是低饱和
+    // 蓝色渐变，同字号下比亮色的导航标签显得更轻，需要 14px 才撑住体量。
+    wordmarkFontSize: compact ? 13 : 14
   }
 }
 
@@ -74,29 +50,26 @@ function getWordmarkStyle(viewport, layout, progress) {
   }
 }
 
-function getBrandHomeStyle(layout, wordmark) {
-  const brandGlass = createBrandGlass(layout, wordmark)
+function getBrandHomeStyle(layout) {
+  // 字标宽度 = 字号 × (4 个汉字 + 5 段字距)，5 段 = 4 个字距 + 1 个左侧补偿。
+  // 得意黑是窄体，汉字步进只有 0.8em，和雅黑的 1em 不同，系数须随之重算：
+  // 4 × 0.8 + 5 × 0.14 = 3.9。改字号或 letter-spacing 时必须同步这里。
+  const wordmarkWidth = layout.wordmarkFontSize * 3.9
 
   return {
-    left: `${brandGlass.left}px`,
-    top: `${brandGlass.top}px`,
-    width: `${brandGlass.width}px`,
-    height: `${brandGlass.height}px`,
+    left: `${layout.insetX - BRAND_PADDING}px`,
+    top: `${layout.insetY - BRAND_PADDING}px`,
+    width: `${layout.wordmarkLeft - layout.insetX + wordmarkWidth + BRAND_PADDING * 2}px`,
+    height: `${layout.logoSize + BRAND_PADDING * 2}px`,
     '--brand-logo-size': `${layout.logoSize}px`,
     '--brand-padding': `${BRAND_PADDING}px`
   }
 }
 
-/** 供 chromeLayout 直接获取品牌玻璃的数值几何。 */
-export function getBrandGlassMetrics(viewport, wordmark = '元星联邦') {
-  return createBrandGlass(getBrandLayout(viewport), wordmark)
-}
-
 export function getBrandGeometry({
   viewport,
   scrollProgress,
-  isHome,
-  wordmark = '元星联邦'
+  isHome
 }) {
   const progress = isHome
     ? scrollProgress * scrollProgress * (3 - 2 * scrollProgress)
@@ -108,8 +81,7 @@ export function getBrandGeometry({
     progress,
     heroAnchorStyle: getHeroAnchorStyle(viewport, layout, progress),
     wordmarkStyle: getWordmarkStyle(viewport, layout, progress),
-    brandHomeStyle: getBrandHomeStyle(layout, wordmark),
-    brandGlass: createBrandGlass(layout, wordmark),
+    brandHomeStyle: getBrandHomeStyle(layout),
     brandReady: isHome && progress > 0.96
   }
 }

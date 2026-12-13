@@ -1,6 +1,5 @@
 <script setup>
 import { ref } from 'vue'
-import { useUiMessages } from '../../i18n/useUiMessages.js'
 
 defineProps({
   travelStyle: { type: Object, default: null },
@@ -9,7 +8,6 @@ defineProps({
 
 const wordmarkRef = ref(null)
 const glowRef = ref(null)
-const ui = useUiMessages()
 
 function updateLight({ x, y, visible }, logoElement) {
   const wordmark = wordmarkRef.value
@@ -47,11 +45,9 @@ defineExpose({ updateLight })
   >
     <div class="brand-wordmark__lockup" :style="travelStyle">
       <span class="brand-wordmark__text brand-wordmark__base">
-        {{ ui.brandWordmark }}
+        元星联邦
       </span>
-      <span ref="glowRef" class="brand-wordmark__text brand-wordmark__glow">
-        {{ ui.brandWordmark }}
-      </span>
+      <span ref="glowRef" class="brand-wordmark__text brand-wordmark__glow">元星联邦</span>
     </div>
   </div>
 </template>

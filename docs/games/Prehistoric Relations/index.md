@@ -15,9 +15,9 @@ draft: false
 ## 项目简介
 
 ::: media-flow right
-![PR2](/images/games/wiki/Prehistoric%20Relations/PR2.webp)
+![PR2](./images/PR2.webp)
 
-![RP1](/images/games/wiki/Prehistoric%20Relations/PR1.webp)
+![RP1](./images/PR1.webp)
 :::
 
 欢迎来到海滨观景镇（Oceanview），新来的同学！我们将跟随Sam——

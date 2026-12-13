@@ -15,7 +15,6 @@
  *
  * @typedef {object} EntryAnimationOptions
  * @property {string[]} [lines] 燃烧动画的引言文案
- * @property {string} [hint] 燃烧动画的点击提示文案
  * @property {boolean} [autoScroll] 结束后是否回到页面顶部
  * @property {boolean} [debug] 是否输出调试日志
  * @property {number} [delayBefore] 太阳动画开始前停留时间（毫秒）

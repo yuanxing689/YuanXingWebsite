@@ -3,7 +3,6 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  toValue,
   watch
 } from 'vue'
 import { useRouter } from 'vitepress'
@@ -40,8 +39,7 @@ export function useSiteRouteTransitions({
   resumeHomeAlignment = () => {},
   waitForHomeVisuals = () => Promise.resolve(),
   homeHistory,
-  navigationContexts = null,
-  homeHref = null
+  navigationContexts = null
 }) {
   const routeLeaving = ref(false)
   const gameReturnPending = ref(false)
@@ -66,10 +64,6 @@ export function useSiteRouteTransitions({
   let uninstallRouterHooks = null
   let committingGameReturn = false
   let automaticReturnPending = false
-
-  function getHomeHref() {
-    return toValue(homeHref) || toSiteHref('/')
-  }
 
   watch(isGamePage, (gamePage) => {
     if (gamePage && typeof window !== 'undefined') {
@@ -191,7 +185,7 @@ export function useSiteRouteTransitions({
 
     try {
       committingGameReturn = true
-      const returnHref = `${getHomeHref()}#games`
+      const returnHref = toSiteHref('/#games')
       await waitForHomeVisuals(returnHref)
       const intent = createGameReturnIntent({
         targetUrl: returnHref,
@@ -314,7 +308,7 @@ export function useSiteRouteTransitions({
 
     event.preventDefault()
     event.stopPropagation()
-    await leaveHomeTo(getHomeHref())
+    await leaveHomeTo(toSiteHref('/'))
   }
 
   onMounted(() => {

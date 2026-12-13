@@ -26,7 +26,7 @@ entryOptions:
 
 ::: media-flow right
 
-![马克的钥匙](/images/games/wiki/markskeys/马克的钥匙.webp)
+![马克的钥匙](./images/马克的钥匙.webp)
 
 :::
 

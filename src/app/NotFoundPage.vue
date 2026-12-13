@@ -1,24 +1,10 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
 import { toSiteHref } from './navigation/sitePaths.js'
-import { useUiMessages } from '../i18n/useUiMessages.js'
-import { useSiteLocale } from '../i18n/useSiteLocale.js'
-
-const props = defineProps({
-  homeHref: {
-    type: String,
-    default: ''
-  }
-})
 
 const route = useRoute()
-const { description } = useData()
-const ui = useUiMessages()
-const siteLocale = useSiteLocale()
-const currentHomeHref = computed(
-  () => props.homeHref || toSiteHref('/')
-)
+const { site } = useData()
 
 const headingRef = ref(null)
 let robotsTag = null
@@ -36,11 +22,9 @@ function getRequestedPath() {
 function applySeoOverrides() {
   if (typeof document === 'undefined') return
 
-  document.documentElement.lang = siteLocale.value === 'en' ? 'en' : 'zh-CN'
-
   const descriptionTag = document.querySelector('meta[name="description"]')
-  if (descriptionTag && description.value) {
-    descriptionTag.setAttribute('content', description.value)
+  if (descriptionTag && site.value.description) {
+    descriptionTag.setAttribute('content', site.value.description)
   }
 
   if (!robotsTag) {
@@ -68,25 +52,23 @@ onBeforeUnmount(() => {
   <section class="not-found">
     <span class="not-found__ornament" aria-hidden="true">✦</span>
     <p class="not-found__code" aria-hidden="true">404</p>
-    <h1 ref="headingRef" class="not-found__title" tabindex="-1">
-      {{ ui.notFoundTitle }}
-    </h1>
+    <h1 ref="headingRef" class="not-found__title" tabindex="-1">这颗星不在星图上</h1>
     <p class="not-found__desc">
-      {{ ui.notFoundDescription }}
+      你要访问的页面可能已被移动、更名，或者从未存在过。
     </p>
     <p class="not-found__path">
-      <span class="not-found__path-label">{{ ui.notFoundPathLabel }}</span>
+      <span class="not-found__path-label">请求路径</span>
       <code class="not-found__path-value">{{ getRequestedPath() }}</code>
     </p>
     <div class="not-found__actions">
       <a
         class="not-found__button not-found__button--primary"
-        :href="currentHomeHref"
+        :href="toSiteHref('/')"
       >
-        {{ ui.notFoundHome }}
+        返回首页
       </a>
-      <a class="not-found__button" :href="`${currentHomeHref}#games`">
-        {{ ui.notFoundGames }}
+      <a class="not-found__button" :href="toSiteHref('/#games')">
+        浏览游戏目录
       </a>
     </div>
   </section>

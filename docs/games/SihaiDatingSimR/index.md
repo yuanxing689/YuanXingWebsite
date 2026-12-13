@@ -21,15 +21,15 @@ entryOptions:
 ## 项目简介
 
 ::: media-flow right
-![四海展示1](/images/games/wiki/SihaiDatingSimR/四海展示1.webp)
+![四海展示1](./images/四海展示1.webp)
 
-![四海展示2](/images/games/wiki/SihaiDatingSimR/四海展示2.webp)
+![四海展示2](./images/四海展示2.webp)
 
-![四海展示3](/images/games/wiki/SihaiDatingSimR/四海展示3.webp)
+![四海展示3](./images/四海展示3.webp)
 
-![四海展示4](/images/games/wiki/SihaiDatingSimR/四海展示4.webp)
+![四海展示4](./images/四海展示4.webp)
 
-![四海展示5](/images/games/wiki/SihaiDatingSimR/四海展示5.webp)
+![四海展示5](./images/四海展示5.webp)
 :::
 
 虽然四海工业仿佛凭空出现，但它迅速风靡全球，凭借其富有魅力的创始人龙沈的推动。它自你记事起就存在——现在，你终于有机会在那里工作……前提是你得先做出你的选择。
@@ -46,12 +46,12 @@ entryOptions:
 
 补充说明一下游戏中的3种标记：
 
-<img src="/images/games/wiki/SihaiDatingSimR/四海选项.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="四海选项"/> 选项这通常会导致色情对话或“色情”场景。我加入这个标记主要是为了让你能够主动避开这些选项（如果你不想看的话）！
+<img src="./images/四海选项.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="四海选项"/> 选项这通常会导致色情对话或“色情”场景。我加入这个标记主要是为了让你能够主动避开这些选项（如果你不想看的话）！
 
-<img src="/images/games/wiki/SihaiDatingSimR/爸爸选项.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="爸爸选项"/>带有这个选项会给你一个“爸爸结局”的标记。目前并非所有爸爸路线都实现了，但每条路线应该有3个这样的选择。
+<img src="./images/爸爸选项.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="爸爸选项"/>带有这个选项会给你一个“爸爸结局”的标记。目前并非所有爸爸路线都实现了，但每条路线应该有3个这样的选择。
 （目前，耶户和保罗的路线中已经实装了爸爸结局。在某些路线中，如果你和你的约会对象过于友好，或者打消了他们对理查德的兴趣，实际上会减少爸爸结局的积分。未来的爸爸结局将在后续更新中实装。）
 
-带有<img src="/images/games/wiki/SihaiDatingSimR/齿轮选项.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="齿轮选项"/>的选项很重要。 这些选项对获得真相非常重要，常常会引导故事走向不同的方向——有时影响巨大，有时则更为微妙。通常我会把真结局设置得没那么容易达成，但是……你玩了就知道了！
+带有<img src="./images/齿轮选项.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="齿轮选项"/>的选项很重要。 这些选项对获得真相非常重要，常常会引导故事走向不同的方向——有时影响巨大，有时则更为微妙。通常我会把真结局设置得没那么容易达成，但是……你玩了就知道了！
 
 <span style="color: red;">红色选项</span>是警告——点击它之后发生的事情绝对不会太美好。请务必小心！
 
@@ -74,7 +74,7 @@ entryOptions:
 亚历克斯·约翰逊
 
 ::: media-flow right
-![阿马迪乌斯](/images/games/wiki/SihaiDatingSimR/阿马迪乌斯.webp)
+![阿马迪乌斯](./images/阿马迪乌斯.webp)
 :::
 
         原英文名：Alex·Johnson
@@ -105,7 +105,7 @@ entryOptions:
 <span style="color: #C01E10;">埃</span><span style="color: #A8640E;">里</span><span style="color: #0FACD3;">克</span><span style="color: #00B02B;">?</span>
 
 ::: media-flow right
-![萨利埃里](/images/games/wiki/SihaiDatingSimR/萨利埃里.webp)
+![萨利埃里](./images/萨利埃里.webp)
 :::
 
         原英文名：Eric?  
@@ -129,7 +129,7 @@ entryOptions:
 <span style="color: #524A61;">龙沈</span>
 
 ::: media-flow right
-![沈](/images/games/wiki/SihaiDatingSimR/沈.webp)
+![沈](./images/沈.webp)
 :::
 
         原英文名：Longshen  
@@ -156,7 +156,7 @@ entryOptions:
 <span style="color: #C01E10;">耶户·泰尔</span>
 
 ::: media-flow right
-![耶户](/images/games/wiki/SihaiDatingSimR/耶户.webp)
+![耶户](./images/耶户.webp)
 :::
         英文名：Jehu·Tyre  
         职位：四海遗传学研究博士  
@@ -184,7 +184,7 @@ entryOptions:
 <span style="color: #00B02B;">保罗</span>
 
 ::: media-flow right
-![保罗](/images/games/wiki/SihaiDatingSimR/保罗.webp)
+![保罗](./images/保罗.webp)
 :::
     原英文名：“Paul”  
     职位：四海保洁人员  
@@ -213,7 +213,7 @@ entryOptions:
 <span style="color: #0FACD3;">豪尔赫·戈德伯格</span>
 
 ::: media-flow right
-![豪尔赫](/images/games/wiki/SihaiDatingSimR/豪尔赫.webp)
+![豪尔赫](./images/豪尔赫.webp)
 :::
         英文名：Jorge·Goldberg  
         职位：四海游乐设施工程师  
@@ -240,7 +240,7 @@ entryOptions:
 <span style="color: #A8640E;">艾伦·加西亚</span>
 
 ::: media-flow right
-![艾伦](/images/games/wiki/SihaiDatingSimR/艾伦.webp)
+![艾伦](./images/艾伦.webp)
 :::
 
         英文名：Alan·García.  

@@ -16,18 +16,9 @@ const sitemapHostname = new URL(
   `${siteOrigin}/`
 ).href
 
-const SITE_TEXTS = {
-  root: {
-    title: '元星联邦汉化组',
-    description: '元星联邦汉化组——一个独立兽人视觉小说的中文本地化组织'
-  },
-  en: {
-    title: 'YuanXing Federation',
-    description: 'YuanXing Federation — an independent Chinese localization group for visual novels'
-  }
-}
-const SITE_TITLE = SITE_TEXTS.root.title
-const SITE_DESCRIPTION = SITE_TEXTS.root.description
+const SITE_TITLE = '元星联邦汉化组'
+const SITE_DESCRIPTION =
+  '元星联邦汉化组——一个独立兽人视觉小说的中文本地化组织'
 // 站点图标在 public 目录里的路径：favicon 用相对 base 的写法，
 // og:image 和 JSON-LD 用绝对地址，两处共用这一个常量避免改漏。
 const SITE_LOGO_PATH = 'images/brand/logo-mark.png'
@@ -62,7 +53,7 @@ const siteJsonLd = {
       '@id': `${sitemapHostname}#website`,
       name: SITE_TITLE,
       url: sitemapHostname,
-      inLanguage: ['zh-CN', 'en'],
+      inLanguage: 'zh-CN',
       publisher: { '@id': `${sitemapHostname}#organization` }
     }
   ]
@@ -82,29 +73,12 @@ export default defineConfig({
   lang: 'zh-CN',
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
-  locales: {
-    root: {
-      label: '简体中文',
-      lang: 'zh-CN',
-      title: SITE_TEXTS.root.title,
-      description: SITE_TEXTS.root.description
-    },
-    en: {
-      label: 'English',
-      lang: 'en',
-      link: '/en/',
-      title: SITE_TEXTS.en.title,
-      description: SITE_TEXTS.en.description
-    }
-  },
   cleanUrls: true,
   // 开启后 sitemap 会为每个页面写入 <lastmod>（取该文件的 git 提交时间）
   lastUpdated: true,
   srcExclude: [
     'home/**',
-    'en/home/**',
     'games/README.md',
-    'en/games/README.md',
     ...(includeTestFixtures ? [] : ['fixtures/**'])
   ],
   outDir: '../dist',
@@ -127,6 +101,7 @@ export default defineConfig({
         type: 'image/png'
       }
     ],
+    ['meta', { property: 'og:site_name', content: SITE_TITLE }],
     ['meta', { property: 'og:image', content: SITE_LOGO_URL }],
     ['meta', { name: 'twitter:card', content: 'summary' }],
     ['meta', { name: 'theme-color', content: '#070b18' }],
@@ -142,15 +117,8 @@ export default defineConfig({
    * 如果把 canonical 写进 head，所有页面都会声明同一个规范地址。
    */
   transformHead({ page, title, description }) {
-    const isEnglish = page === 'en/index.md' || page.startsWith('en/')
-    const barePage = isEnglish ? page.slice(3) : page
-    const zhUrl = new URL(toPageUrl(barePage), sitemapHostname).href
-    const enUrl = new URL(toPageUrl(`en/${barePage}`), sitemapHostname).href
-    const pageUrl = isEnglish ? enUrl : zhUrl
-    const isHomePage = isEnglish
-      ? page === 'en/index.md'
-      : page === 'index.md'
-    const head = [
+    const pageUrl = new URL(toPageUrl(page), sitemapHostname).href
+    return [
       ['link', { rel: 'canonical', href: pageUrl }],
       ['meta', { property: 'og:url', content: pageUrl }],
       ['meta', { property: 'og:title', content: title }],
@@ -159,52 +127,10 @@ export default defineConfig({
         'meta',
         {
           property: 'og:type',
-          content: isHomePage ? 'website' : 'article'
-        }
-      ],
-      [
-        'meta',
-        {
-          property: 'og:site_name',
-          content: isEnglish ? SITE_TEXTS.en.title : SITE_TEXTS.root.title
-        }
-      ],
-      [
-        'meta',
-        {
-          property: 'og:locale',
-          content: isEnglish ? 'en_US' : 'zh_CN'
-        }
-      ],
-      [
-        'meta',
-        {
-          property: 'og:locale:alternate',
-          content: isEnglish ? 'zh_CN' : 'en_US'
+          content: page === 'index.md' ? 'website' : 'article'
         }
       ]
     ]
-
-    // 404 没有语言镜像，不输出 hreflang，避免指向不存在的页面。
-    if (page !== '404.md') {
-      head.push(
-        ['link', { rel: 'alternate', hreflang: 'zh-CN', href: zhUrl }],
-        ['link', { rel: 'alternate', hreflang: 'en', href: enUrl }],
-        ['link', { rel: 'alternate', hreflang: 'x-default', href: zhUrl }]
-      )
-    }
-
-    return head
-  },
-  transformHtml(html) {
-    if (normalizedBase === '/') return html
-
-    // 页面 Markdown 里的 /images/** 由 Vite 保留为 public 路径；
-    // 这里在最终 HTML 上补部署 base，避免子路径部署时图片 404。
-    return html.replace(
-      /(<img\b[^>]*\bsrc=["'])\/images\//g,
-      `$1${normalizedBase}images/`
-    )
   },
   themeConfig: {
     outline: false
