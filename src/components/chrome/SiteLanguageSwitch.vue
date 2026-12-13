@@ -141,11 +141,11 @@ defineExpose({
   .site-language-switch__glass {
     position: fixed;
     z-index: 30;
-    top: 18px;
+    top: 8px;
     right: 14px;
     display: block;
     width: 94px;
-    height: 54px;
+    height: 46px;
     border: 1px solid rgba(157, 185, 255, 0.18);
     border-radius: 16px;
     background: linear-gradient(
@@ -162,10 +162,10 @@ defineExpose({
   }
 
   .site-language-switch {
-    top: 18px;
+    top: 8px;
     right: 14px;
     width: 94px;
-    height: 54px;
+    height: 46px;
     transform: none;
   }
 
