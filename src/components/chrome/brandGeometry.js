@@ -19,9 +19,9 @@ function getBrandLayout(viewport) {
     logoCenterX: insetX + logoSize / 2,
     logoCenterY: insetY + logoSize / 2,
     wordmarkLeft: insetX + logoSize + gap,
-    // 收拢字标比桌面导航标签（0.875rem / 14px）大一号。字标用的是低饱和
-    // 蓝色渐变，同字号下比亮色的导航标签显得更轻，需要 15px 才撑住体量。
-    wordmarkFontSize: compact ? 14 : 15
+    // 收拢字标比桌面导航标签（0.9375rem / 15px）大一号。字标用的是低饱和
+    // 蓝色渐变，同字号下比亮色的导航标签显得更轻，需要 16px 才撑住体量。
+    wordmarkFontSize: compact ? 15 : 16
   }
 }
 

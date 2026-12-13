@@ -168,7 +168,7 @@ function forwardItemSelect(event, item) {
   color: #d9e4ff;
   font-family: 'Smiley Sans', 'Microsoft YaHei', 'PingFang SC', sans-serif;
   /* 得意黑字身窄，小字标略提字号才与原来的视觉体量相当 */
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   /* 子集字体只有 Regular，声明字重避免小字号下被合成粗体 */
   font-weight: 400;
   font-synthesis: none;
@@ -205,7 +205,7 @@ function forwardItemSelect(event, item) {
     left: 50%;
     bottom: calc(100% - 2px);
     transform: translateX(-50%);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     letter-spacing: 0.02em;
   }
 }
