@@ -6,9 +6,12 @@
 docs/games/
   example-game/
     index.md
-    images/
-      screenshot-01.webp
-      screenshot-02.webp
+docs/en/games/
+  example-game/
+    index.md
+docs/public/images/games/wiki/example-game/
+  screenshot-01.webp
+  screenshot-02.webp
 ```
 
 构建后的默认路由为 `/games/example-game/`。目录名建议使用稳定、可分享的 ASCII slug。
@@ -55,8 +58,8 @@ draft: false
 | `order` | 是 | 游戏卡片顺序，数值越小越靠前；建议使用 `10`、`20`、`30`。 |
 | `cover` | 可选 | 游戏封面站点绝对路径；缺失时显示星形占位。 |
 | `draft` | 是 | `true` 时不会进入首页游戏目录，也不会作为正式卡片展示。 |
-| `entryAnimation` | 可选 | 详情页入场动画 id，目前支持 `burn`、`sunrise`；不写则不做入场动画。 |
-| `entryOptions` | 可选 | 入场动画参数，例如燃烧动画的引言写在 `lines` 里。见「开场动画」。 |
+| `entryAnimation` | 可选 | 详情页入场动画 id，目前支持 `burn`、`sunrise`、`tearwave`、`blastdoor`；不写则不做入场动画。 |
+| `entryOptions` | 可选 | 入场动画参数，例如燃烧动画的引言写在 `lines` 里、点击提示写在 `hint` 里。见「开场动画」。 |
 
 ### `status` 可选值
 
@@ -94,14 +97,16 @@ entryOptions:
 
 | id | 效果 | 可配置参数 |
 | --- | --- | --- |
-| `burn` | 黑场引言，点击或按回车/空格后燃烧退场 | `lines`（字符串数组；不写时用默认两句） |
+| `burn` | 黑场引言，点击或按回车/空格后燃烧退场 | `lines`（字符串数组；不写时用默认两句）、`hint`（点击提示） |
 | `sunrise` | 太阳升起的天空转场，播完自动退场 | `delayBefore`、`duration`、`holdAfter`、`fade`（毫秒） |
+| `tearwave` | 黑泪裂口、泪滴坠落和液面上涨转场 | `eyeOpenDuration`、`tearDuration`、`waveDuration`（毫秒） |
+| `blastdoor` | 电路充能、齿轮解锁和三向机械门滑开转场 | `chargeDuration`、`unlockDuration`、`openDuration`（毫秒） |
 
 - 一个页面只写一个 `entryAnimation`，不要同时写燃烧和太阳。
 - 从首页卡片进入带开场动画的页面时使用淡入，不播放封面的共享元素过渡；没有开场动画的游戏保持原样。
 - 开场动画是游戏功能，不是主题样式；不要在 Markdown 里内联样式或脚本。
 - 动画参数只从 `entryOptions` 读取（宿主会合并默认值），文案写在 `lines` 里，不要为了改一句话复制组件。
-- 新的动画 id 需要由开发者先在 `src/features/games/entry/registry.js` 注册；写一个不存在的 id 视同没写，不会播动画。
+- 新的动画 id 需要由开发者先在 `src/features/games/entry/entryConfig.js` 的 `ENTRY_ANIMATIONS` 增加，再在 `src/features/games/entry/registry.js` 注册；只改 registry 不会让 `entryAnimation` 被识别。
 - 旧字段 `burnIntro`、`sunriseEntry`、`burnLines` 已废弃，不再生效。
 
 ## 正文怎么写
@@ -177,21 +182,19 @@ cover: /images/games/example-game.webp
 
 ### 正文图片
 
-正文截图放在游戏目录自己的 `images/` 中：
+正文截图统一放在站点公共图片目录中，中英文页面共用：
 
 ```text
-docs/games/example-game/images/screenshot-01.webp
+docs/public/images/games/wiki/example-game/screenshot-01.webp
 ```
 
-Markdown 使用相对路径：
+Markdown 使用站点绝对路径：
 
 ```md
-![游戏截图](./images/screenshot-01.webp)
+![游戏截图](/images/games/wiki/example-game/screenshot-01.webp)
 ```
 
-这样图片会跟随当前游戏目录，复制或重命名游戏路由时更容易维护。
-
-不建议把正文截图全部放进 `docs/public/`；只有需要多个页面共享的图片才放到 public。
+英文页面直接复用同一路径；不要再在 `docs/games/<slug>/` 下创建 `images/` 目录。
 
 ## 正文文字对齐
 
@@ -226,13 +229,13 @@ Markdown 使用相对路径：
 
 ```md
 ::: media-block center
-![游戏截图](./images/screenshot-01.webp)
+![游戏截图](/images/games/wiki/example-game/screenshot-01.webp)
 :::
 ```
 
 ```md
 ::: media-block full
-![宽幅场景](./images/screenshot-02.webp)
+![宽幅场景](/images/games/wiki/example-game/screenshot-02.webp)
 :::
 ```
 
@@ -250,10 +253,10 @@ Markdown 使用相对路径：
 
 ```md
 ::: media-flow right
-![角色立绘](./images/character-01.webp)
+![角色立绘](/images/games/wiki/example-game/character-01.webp)
 
-![表情一](./images/character-02.webp)
-![表情二](./images/character-03.webp)
+![表情一](/images/games/wiki/example-game/character-02.webp)
+![表情二](/images/games/wiki/example-game/character-03.webp)
 :::
 
 这段正文会环绕在图片组左侧。图片组由“一行一张、一行两张”组成。
@@ -283,9 +286,9 @@ Markdown 使用相对路径：
 
 ```md
 ::: media-grid 3
-![场景一](./images/scene-01.webp)
-![场景二](./images/scene-02.webp)
-![场景三](./images/scene-03.webp)
+![场景一](/images/games/wiki/example-game/scene-01.webp)
+![场景二](/images/games/wiki/example-game/scene-02.webp)
+![场景三](/images/games/wiki/example-game/scene-03.webp)
 :::
 ```
 
@@ -322,11 +325,12 @@ Markdown 使用相对路径：
 ## 新增游戏流程
 
 1. 创建 `docs/games/<slug>/index.md`。
-2. 创建 `docs/games/<slug>/images/` 并放入正文图片。
+2. 把正文图片放到 `docs/public/images/games/wiki/<slug>/`。
 3. 把封面放到 `docs/public/images/games/`。
 4. 填写唯一 `id`、唯一 `order` 和完整 frontmatter。
 5. 正文从介绍开始，不重复标题和状态。
-6. 运行 `npm run dev` 检查首页卡片和详情页。
+6. 在 `docs/en/games/<slug>/index.md` 创建英文镜像（翻译未定稿时可复制中文原文）。
+7. 运行 `npm run dev` 检查首页卡片和详情页。
 
 ## 发布前检查
 

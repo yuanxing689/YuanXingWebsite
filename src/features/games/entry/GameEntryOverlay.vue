@@ -17,6 +17,7 @@ import {
 import { resolveEntryAnimation } from './registry.js'
 import {
   getEntrySessionStorage,
+  consumeEntrySkip,
   hasPlayedEntry,
   markEntryPlayed
 } from './entrySession.js'
@@ -69,9 +70,12 @@ watch(
   () => {
     dismissedRoute.value = null
     const entry = resolved.value
+    const storage = getEntrySessionStorage()
+    const skipEntry = consumeEntrySkip(storage)
     sessionBlocked.value = Boolean(
+      skipEntry ||
       entry?.options.oncePerSession &&
-      hasPlayedEntry(getEntrySessionStorage(), entry.sessionKey)
+      hasPlayedEntry(storage, entry.sessionKey)
     )
   },
   { immediate: true }
