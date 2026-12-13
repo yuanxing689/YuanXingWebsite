@@ -1,4 +1,6 @@
 <script setup>
+import { useUiMessages } from '../../i18n/useUiMessages.js'
+
 const props = defineProps({
   href: {
     type: String,
@@ -23,6 +25,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['brand-select'])
+const ui = useUiMessages()
 </script>
 
 <template>
@@ -44,14 +47,14 @@ const emit = defineEmits(['brand-select'])
     target="_self"
     :tabindex="markOpacity > 0.02 ? 0 : -1"
     :aria-hidden="markOpacity > 0.02 ? undefined : true"
-    aria-label="返回元星联邦首页"
+    :aria-label="ui.brandHomeLabel"
     data-site-brand
     @click="emit('brand-select', $event)"
   >
     <img
       class="brand-home__mark"
       :src="markSrc"
-      alt="元星联邦"
+      :alt="ui.brandAlt"
       aria-hidden="true"
       decoding="async"
     />

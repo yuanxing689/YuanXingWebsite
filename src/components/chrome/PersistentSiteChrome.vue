@@ -6,6 +6,7 @@ import { getBrandGeometry } from './brandGeometry.js'
 import { usePersistentCosmicScenes } from '../../visuals/cosmos/usePersistentCosmicScenes.js'
 import { useSiteNavigation } from './useSiteNavigation.js'
 import SiteBrandButton from './SiteBrandButton.vue'
+import SiteLanguageSwitch from './SiteLanguageSwitch.vue'
 import SiteNavigation from './SiteNavigation.vue'
 
 const LOGO_HANDOFF_START = 0.58
@@ -81,7 +82,8 @@ const {
   viewport: computed(() => props.navigationViewport),
   scrollProgress: computed(() => props.scrollProgress),
   isHome: computed(() => props.home),
-  activeSection: computed(() => props.activeSection)
+  activeSection: computed(() => props.activeSection),
+  homeHref: computed(() => props.brandHref)
 })
 
 const brandGeometry = computed(() => getBrandGeometry({
@@ -216,6 +218,8 @@ defineExpose({
       :glass-visible="brandGlassVisible"
       @brand-select="emit('brand-select', $event)"
     />
+
+    <SiteLanguageSwitch />
 
     <BrandWordmark
       ref="wordmarkRef"

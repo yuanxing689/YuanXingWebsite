@@ -38,7 +38,8 @@ export function useSiteNavigation({
   viewport,
   scrollProgress,
   isHome,
-  activeSection
+  activeSection,
+  homeHref = null
 }) {
   const navigationSections = computed(() =>
     [...(toValue(sections) || [])]
@@ -72,7 +73,7 @@ export function useSiteNavigation({
       return {
         id: section.id,
         label: section.label,
-        href: toSiteHref(`/#${section.id}`),
+        href: `${toValue(homeHref) || toSiteHref('/')}#${section.id}`,
         active: isHome.value && activeSection.value === section.id,
         x,
         y: yPixels / Math.max(height, 1)

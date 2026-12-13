@@ -1,4 +1,6 @@
 <script setup>
+import { useUiMessages } from '../../i18n/useUiMessages.js'
+
 defineProps({
   items: {
     type: Array,
@@ -23,6 +25,7 @@ defineProps({
 })
 
 const emit = defineEmits(['item-select'])
+const ui = useUiMessages()
 
 function getItemStyle(item) {
   return {
@@ -46,7 +49,8 @@ function forwardItemSelect(event, item) {
   <nav
     class="star-navigation"
     :class="{ 'star-navigation--home': home }"
-    aria-label="主导航"
+    :aria-label="ui.navAriaLabel"
+    data-site-navigation
     :inert="locked ? '' : null"
   >
     <a

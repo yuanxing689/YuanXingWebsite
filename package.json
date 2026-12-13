@@ -9,7 +9,7 @@
     "preview": "vitepress preview docs",
     "test:unit": "node --test \"tests/unit/*.test.js\"",
     "test:e2e": "npm run test:e2e:behavior",
-    "test:e2e:behavior": "playwright test tests/e2e/baseline.spec.js tests/e2e/console.spec.js tests/e2e/history-navigation.spec.js tests/e2e/home-restoration.spec.js tests/e2e/media-layout.spec.js tests/e2e/persistent-chrome.spec.js tests/e2e/regressions.spec.js tests/e2e/typography.spec.js",
+    "test:e2e:behavior": "playwright test tests/e2e/baseline.spec.js tests/e2e/console.spec.js tests/e2e/history-navigation.spec.js tests/e2e/home-restoration.spec.js tests/e2e/i18n.spec.js tests/e2e/media-layout.spec.js tests/e2e/persistent-chrome.spec.js tests/e2e/regressions.spec.js tests/e2e/typography.spec.js",
     "test:e2e:baseline": "playwright test tests/e2e/baseline.spec.js",
     "test:e2e:visual": "playwright test tests/e2e/visual.spec.js"
   },

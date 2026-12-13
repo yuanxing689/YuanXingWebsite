@@ -1,4 +1,4 @@
-import { onBeforeUnmount, watch } from 'vue'
+import { onBeforeUnmount, toValue, watch } from 'vue'
 import { createBrowserHistoryGateway } from '../../../app/navigation/browserHistoryGateway.js'
 import {
   NAVIGATION_PHASES,
@@ -13,8 +13,9 @@ import { toSiteHref } from '../../../app/navigation/sitePaths.js'
 const SECTION_SYNC_DELAY = 140
 const NAVIGATION_FALLBACK_DELAY = 1200
 
-function getSectionHref(section) {
-  return toSiteHref(section ? `/#${encodeURIComponent(section)}` : '/')
+function getSectionHref(section, homeHref) {
+  const home = toValue(homeHref) || toSiteHref('/')
+  return `${home}${section ? `#${encodeURIComponent(section)}` : ''}`
 }
 
 export function useHomeHistory({
@@ -23,7 +24,8 @@ export function useHomeHistory({
   pendingSection,
   setPendingSection,
   clearPendingSection,
-  navigationContexts = null
+  navigationContexts = null,
+  homeHref = null
 }) {
   const historyGateway = createBrowserHistoryGateway()
   let initialized = false
@@ -68,7 +70,7 @@ export function useHomeHistory({
   function replaceSection(section) {
     if (!canWriteHistory()) return false
 
-    const href = getSectionHref(section)
+    const href = getSectionHref(section, homeHref)
     if (
       historyGateway.getLocationKey(href) === historyGateway.getLocationKey()
     ) {
@@ -100,7 +102,7 @@ export function useHomeHistory({
     if (!initialized || suspended || !isHome.value) return
 
     const normalizedSection = section || ''
-    const href = getSectionHref(normalizedSection)
+    const href = getSectionHref(normalizedSection, homeHref)
     const state = {
       ...historyGateway.getState(),
       homeSection: normalizedSection,

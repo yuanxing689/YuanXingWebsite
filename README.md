@@ -68,7 +68,8 @@ npm run test:e2e
 │  ├─ index.md                     # 首页入口与首页 section 组件
 │  ├─ home/                        # 首页文案源，不生成独立路由
 │  ├─ games/<slug>/index.md        # 游戏 Wiki 页面
-│  ├─ games/<slug>/images/         # 游戏正文图片
+│  ├─ en/                          # 英文页面与英文首页文案
+│  ├─ public/images/games/wiki/    # 中英文共享的正文图片
 │  ├─ public/                      # 站点根目录静态资源
 │  └─ .vitepress/
 │     ├─ config.mjs                # VitePress 配置
@@ -81,6 +82,7 @@ npm run test:e2e
 │  │  ├─ navigation/               # 意图、策略、Adapter、历史桥接与协调器
 │  │  └─ transitions/              # 转场编排及原生/CSS 驱动
 │  ├─ components/chrome/           # 持久导航 DOM、品牌、字标与背景
+│  ├─ i18n/                        # UI 文案字典与 locale 读取
 │  ├─ features/
 │  │  ├─ home/                     # 首页状态、滚动、开场、恢复和组件
 │  │  └─ games/                    # 轮播、卡片、详情页、游戏状态与入场动画
@@ -191,7 +193,7 @@ SwiftShader、llvmpipe 等软件 WebGL 环境使用较低像素比并跳过昂�
 
 动画组件只接收 `options`、只 `emit('done')`，不读写 `sessionStorage`、不访问路由、不做导航；挂载时机、参数合并和卸载由宿主负责。组件必须保证任何分支最终都会结束，内部要有超时兜底，并在卸载时清理定时器、`rAF` 和全局监听。
 
-新增动画：在 `animations/<id>/` 建组件和样式（样式可以放在同目录 CSS，用 `<style src>` 引入），在 `registry.js` 补一项，然后给游戏 frontmatter 写 `entryAnimation: <id>`，不需要改 `Layout.vue`。不要为单个动画新增布尔 frontmatter 字段；浮层被更高层内容盖住时也不要靠提高 `z-index` 解决——View Transition 快照绘制在顶层，`z-index` 对它无效。
+新增动画：在 `animations/<id>/` 建组件和样式（样式可以放在同目录 CSS，用 `<style src>` 引入），先在 `entryConfig.js` 的 `ENTRY_ANIMATIONS` 增加 id，再在 `registry.js` 补一项，然后给游戏 frontmatter 写 `entryAnimation: <id>`，不需要改 `Layout.vue`。不要为单个动画新增布尔 frontmatter 字段；浮层被更高层内容盖住时也不要靠提高 `z-index` 解决——View Transition 快照绘制在顶层，`z-index` 对它无效。
 
 带入场动画的详情页从首页卡片进入时使用 `TRANSITION_STRATEGIES.FADE`：先让旧内容淡出再提交，浮层接管画面，不启动 View Transition。判断发生在卡片点击时，依据 `games.data.js` 用同一个判定投影出的 `hasEntryAnimation`；快照在路由提交时就抓完了，等详情页渲染再判断已经晚了。没有入场动画的游戏保持原来的共享元素过渡，详情页 hero 的 `view-transition-name` 也保留，反向返回动画不受影响。
 
@@ -221,7 +223,7 @@ order: 20
 ### 新增游戏
 
 1. 新建 `docs/games/<slug>/index.md`。
-2. 在同目录的 `images/` 放 Wiki 正文图片，在 `docs/public/images/games/` 放共享封面。
+2. 把 Wiki 正文图片放到 `docs/public/images/games/wiki/<slug>/`，把共享封面放到 `docs/public/images/games/`。
 3. 填写 frontmatter。
 4. 正文直接写介绍、状态说明、截图和 Wiki 内容。
 
@@ -264,10 +266,10 @@ draft: false
 
 - `docs/public/` 下的文件会从站点根路径直接访问。
 - 游戏封面放在 `docs/public/images/games/`，由 frontmatter 使用站点绝对路径引用。
-- `docs/games/<slug>/images/` 保存同一 Wiki 的正文图片，Markdown 使用相对路径。
-- 封面和正文图即使画面相同，也分别保留公共封面资产与游戏目录内的正文副本。
+- `docs/public/images/games/wiki/<slug>/` 保存同一 Wiki 的正文图片，中英文 Markdown 都使用站点绝对路径引用。
+- 封面和正文图即使画面相同，也不再复制到游戏目录；中英文共用同一份正文资产。
 - 当前正式游戏图片使用 WebP；现有中文文件名继续保留，新增文件可优先使用稳定的 ASCII slug。
-- `docs/games/` 下的三份游戏 Markdown 同时作为维护示例：分别演示图文环绕、全宽图片和双图排版。
+- `docs/games/` 下的正式游戏 Markdown 同时作为维护示例：分别演示图文环绕、全宽图片和双图排版。
 
 正文段落默认左对齐，使用 Markdown 属性声明其他对齐方式：
 
@@ -285,27 +287,27 @@ draft: false
 
 ```md
 ::: media-block center
-![居中图片](./images/example.webp)
+![居中图片](/images/games/wiki/example-game/example.webp)
 :::
 
 ::: media-flow right
-![角色立绘](./images/character-01.webp)
+![角色立绘](/images/games/wiki/example-game/character-01.webp)
 
-![表情一](./images/character-02.webp)
-![表情二](./images/character-03.webp)
+![表情一](/images/games/wiki/example-game/character-02.webp)
+![表情二](/images/games/wiki/example-game/character-03.webp)
 :::
 
 ::: media-grid 4
-![场景一](./images/scene-01.webp)
-![场景二](./images/scene-02.webp)
-![场景三](./images/scene-03.webp)
-![场景四](./images/scene-04.webp)
+![场景一](/images/games/wiki/example-game/scene-01.webp)
+![场景二](/images/games/wiki/example-game/scene-02.webp)
+![场景三](/images/games/wiki/example-game/scene-03.webp)
+![场景四](/images/games/wiki/example-game/scene-04.webp)
 :::
 
 ::: media-strip 3
-![平台一](./images/platform-01.webp)
-![平台二](./images/platform-02.webp)
-![平台三](./images/platform-03.webp)
+![平台一](/images/games/wiki/example-game/platform-01.webp)
+![平台二](/images/games/wiki/example-game/platform-02.webp)
+![平台三](/images/games/wiki/example-game/platform-03.webp)
 :::
 ```
 
@@ -320,6 +322,15 @@ draft: false
 
 详细规则见 [首页内容说明](./docs/home/README.md) 和
 [游戏内容说明](./docs/games/README.md)。
+
+### 多语言
+
+- 中文是默认语言，继续使用根路径 `/`；英文使用 `/en/`。
+- 英文页面放在 `docs/en/`，目录结构与中文保持镜像；`docs/en/games/<slug>/index.md` 对应 `/en/games/<slug>/`。
+- 英文 UI 文案放在 `src/i18n/messages.js`，不要写进 Markdown 页面。
+- 目前游戏详情 Wiki 和首页「关于我们」的翻译尚未定稿，英文页暂时复制中文原文；翻译定稿后替换 `docs/en/games/**` 和 `docs/en/home/about.md` 即可。
+- 语言切换在页面右上角；切换英文时使用整页导航，首页会保留 hash。
+- 完整方案与实施阶段见 [I18N_PLAN.md](./I18N_PLAN.md)。
 
 ### 品牌和导航资源
 
@@ -426,7 +437,7 @@ npm run build
 - 主星 LOGO 在导航玻璃出现前完成与静态 LOGO 的交接。
 - 品牌按钮只触发一次整体视觉淡出淡入。
 - 导航返回后不再出现自动吸附造成的二次位移。
-- 首页封面使用 public 绝对路径，游戏正文图片使用各自目录内的相对路径。
+- 首页封面使用 public 绝对路径，游戏正文图片使用 `docs/public/images/games/wiki/` 的绝对路径。
 - 图片组在桌面端和手机端的列数、浮动与间距符合容器配置。
 - 正文在桌面和手机上保持 17px、清晰颜色和舒适行高，`h2`/`h3` 层级不过度断层。
 - `prefers-reduced-motion` 和无 WebGL 降级。
@@ -440,7 +451,7 @@ npm run build
 
 - `cleanUrls: true` 使用无 `.html` 的干净 URL。
 - 构建产物写入仓库的忽略目录。
-- `srcExclude: ['home/**', 'games/README.md']` 阻止首页内容片段和游戏维护说明成为公开路由。
+- `srcExclude: ['home/**', 'en/home/**', 'games/README.md', 'en/games/README.md']` 阻止首页内容片段和游戏维护说明成为公开路由。
 - GitHub Pages 使用 Actions 发布方式，正式域名在仓库 Pages 设置中配置。
 - `sitemap.hostname` 使用正式域名 `https://ourselves.cv/`，并与 `SITE_BASE` 组合生成页面 URL。
 
