@@ -82,11 +82,11 @@ const ui = useUiMessages()
 translating
 ```
 
-如果产品决定改成 `Translating` 或其他写法，需要同时修改：
+如果维护规则或产品要求改成 `Translating` 或其他写法，需要同时修改：
 
 1. `src/i18n/messages.js` 的 `en.gameStatus.translating`；
 2. `tests/unit/i18n.test.js` 对状态标签的断言；
-3. `I18N_PLAN.md` 中对应示例，避免文档和代码不一致。
+3. 相关维护文档中的状态示例，避免文档和代码不一致。
 
 ## 3. 首页文案：修改 `docs/en/home`
 
@@ -239,7 +239,7 @@ npm run test:e2e
 - [ ] 状态标签、品牌名、无障碍文案已同步；
 - [ ] `test:unit` 和 `build` 通过；
 - [ ] 必要时 `test:e2e` 通过；
-- [ ] 如架构或规则变化，同步更新 `I18N_PLAN.md` 和 `AGENTS.md`。
+- [ ] 如架构或规则变化，同步更新 `AGENTS.md` 和维护文档。
 
 ## 9. 快速定位命令
 

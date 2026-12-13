@@ -330,7 +330,7 @@ draft: false
 - 英文 UI 文案放在 `src/i18n/messages.js`，不要写进 Markdown 页面。
 - 目前游戏详情 Wiki 和首页「关于我们」的翻译尚未定稿，英文页暂时复制中文原文；翻译定稿后替换 `docs/en/games/**` 和 `docs/en/home/about.md` 即可。
 - 语言切换固定在右上角，复用低模 3D 星星和标签样式，但不进入导航项列表；切换英文时使用整页导航，首页会保留 hash。
-- 完整方案与实施阶段见 [I18N_PLAN.md](./I18N_PLAN.md)。
+- 英文文案维护流程见 [英文文案维护指南](./ENGLISH_COPY_GUIDE.md)。
 
 ### 品牌和导航资源
 
