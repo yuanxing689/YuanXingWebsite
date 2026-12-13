@@ -19,6 +19,7 @@ defineExpose({
 </script>
 
 <template>
+  <span class="site-language-switch__glass" aria-hidden="true" />
   <a
     class="site-language-switch"
     :href="targetHref"
@@ -62,6 +63,10 @@ defineExpose({
   pointer-events: auto;
   touch-action: manipulation;
   transform: translateY(-50%);
+}
+
+.site-language-switch__glass {
+  display: none;
 }
 
 .site-language-switch__star-slot {
@@ -133,17 +138,40 @@ defineExpose({
 }
 
 @media (max-width: 680px) {
+  .site-language-switch__glass {
+    position: fixed;
+    z-index: 30;
+    top: 18px;
+    right: 14px;
+    display: block;
+    width: 94px;
+    height: 54px;
+    border: 1px solid rgba(157, 185, 255, 0.18);
+    border-radius: 16px;
+    background: linear-gradient(
+      180deg,
+      rgba(9, 18, 42, 0.72),
+      rgba(5, 11, 28, 0.52)
+    );
+    box-shadow:
+      0 14px 44px rgba(1, 5, 18, 0.3),
+      inset 0 1px 0 rgba(217, 232, 255, 0.06);
+    backdrop-filter: blur(18px) saturate(125%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    pointer-events: none;
+  }
+
   .site-language-switch {
-    top: 14px;
+    top: 18px;
     right: 14px;
     width: 94px;
-    height: 28px;
+    height: 54px;
     transform: none;
   }
 
   .site-language-switch__star-slot {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
 
   .site-language-switch__label {
