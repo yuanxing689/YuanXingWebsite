@@ -144,7 +144,7 @@ defineExpose({
     top: 8px;
     right: 14px;
     display: block;
-    width: 104px;
+    width: 100px;
     height: 46px;
     border: 1px solid rgba(157, 185, 255, 0.18);
     border-radius: 16px;
@@ -164,7 +164,7 @@ defineExpose({
   .site-language-switch {
     top: 8px;
     right: 14px;
-    width: 104px;
+    width: 100px;
     height: 46px;
     justify-content: center;
     transform: none;
