@@ -9,6 +9,7 @@ import { useSiteNavigation } from './useSiteNavigation.js'
 import SiteBrandButton from './SiteBrandButton.vue'
 import SiteNavigation from './SiteNavigation.vue'
 import SiteLanguageSwitch from './SiteLanguageSwitch.vue'
+import { useUiMessages } from '../../i18n/useUiMessages.js'
 
 const LOGO_HANDOFF_START = 0.58
 const LOGO_HANDOFF_END = 0.82
@@ -76,9 +77,11 @@ const wordmarkRef = ref(null)
 const languageSwitchRef = ref(null)
 const brandTransitioning = ref(false)
 let brandTransitionCount = 0
+const ui = useUiMessages()
 
 const chromeLayout = computed(() => getChromeLayout(props.viewport, {
-  navigationItemCount: props.sections.length
+  navigationItemCount: props.sections.length,
+  wordmark: ui.value.brandWordmark
 }))
 
 const {
@@ -96,7 +99,8 @@ const {
 const brandGeometry = computed(() => getBrandGeometry({
   viewport: props.viewport,
   scrollProgress: props.scrollProgress,
-  isHome: props.home
+  isHome: props.home,
+  wordmark: ui.value.brandWordmark
 }))
 const heroAnchorStyle = computed(() => brandGeometry.value.heroAnchorStyle)
 const brandLayoutStyle = computed(() => brandGeometry.value.brandHomeStyle)

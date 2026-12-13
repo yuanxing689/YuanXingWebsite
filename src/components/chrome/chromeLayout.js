@@ -68,13 +68,19 @@ function getDesktopUtilityRight(navigationItemCount, utilityWidth, starSlot) {
  * @param {{ width: number, height?: number }} viewport
  * @param {{ navigationItemCount?: number }} [options]
  */
-export function getChromeLayout(viewport, { navigationItemCount = 3 } = {}) {
+export function getChromeLayout(
+  viewport,
+  { navigationItemCount = 3, wordmark = '元星联邦' } = {}
+) {
   const width = resolveViewportWidth(viewport)
   const compact = width <= CHROME_MOBILE_BREAKPOINT
-  const brandGlass = getBrandGlassMetrics({
-    width,
-    height: Number(viewport?.height) || 0
-  })
+  const brandGlass = getBrandGlassMetrics(
+    {
+      width,
+      height: Number(viewport?.height) || 0
+    },
+    wordmark
+  )
   const itemCount = resolveNavigationItemCount(navigationItemCount)
 
   const nav = {

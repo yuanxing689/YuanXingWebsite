@@ -26,6 +26,7 @@ test('i18n：英文首页使用英文 UI，关于我们保持中文', async ({ p
   )
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.locator('h1#home-title')).toHaveText('YuanXing Federation')
+  await expect(page.locator('.brand-wordmark__base')).toHaveText('YuanXing')
   await expect(page.locator('#about-title')).toHaveText('元星联邦汉化组')
   await expect(page.locator('#about')).toContainText(
     '元星联邦汉化组——一个独立视觉小说的中文本地化组织'

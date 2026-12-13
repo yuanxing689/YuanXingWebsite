@@ -10,11 +10,12 @@ import {
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 
-function getBrandGlass(viewport) {
+function getBrandGlass(viewport, wordmark = '元星联邦') {
   return getBrandGeometry({
     viewport,
     scrollProgress: 0,
-    isHome: false
+    isHome: false,
+    wordmark
   }).brandGlass
 }
 
@@ -92,6 +93,16 @@ test('680/681px 断点：手机布局与桌面布局在边界处切换', () => {
   assert.equal(desktop.utility.height, 32)
   assert.equal(desktop.utility.glassVisible, false)
   assert.equal(desktop.utility.right, 50)
+})
+
+test('英文品牌字标按 YuanXing 实际宽度扩展品牌玻璃', () => {
+  const chinese = getChromeLayout(MOBILE_VIEWPORT)
+  const english = getChromeLayout(MOBILE_VIEWPORT, { wordmark: 'YuanXing' })
+  const englishBrandGlass = getBrandGlass(MOBILE_VIEWPORT, 'YuanXing')
+
+  assert.ok(english.brand.width > chinese.brand.width + 5)
+  assert.equal(english.utility.width, english.brand.width - 4)
+  assert.equal(englishBrandGlass.width, english.brand.width)
 })
 
 test('三块玻璃共享同一份材质 token', () => {
