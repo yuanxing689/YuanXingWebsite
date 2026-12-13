@@ -9,7 +9,8 @@ export const SCENE_START = {
   motion: 0,
   nav1: 0,
   nav2: 0,
-  nav3: 0
+  nav3: 0,
+  nav4: 0
 }
 
 export const SCENE_END = {
@@ -23,7 +24,8 @@ export const SCENE_END = {
   motion: 1,
   nav1: 1,
   nav2: 1,
-  nav3: 1
+  nav3: 1,
+  nav4: 1
 }
 
 export const CSS_START = {

@@ -19,11 +19,11 @@ entryAnimation: sunrise
 ## 项目简介
 
 ::: media-flow right
-![天堂下1](./images/天堂下1.webp)
+![天堂下1](/images/games/wiki/UNDERHEAVEN/天堂下1.webp)
 
-![天堂下2](./images/天堂下2.webp)
+![天堂下2](/images/games/wiki/UNDERHEAVEN/天堂下2.webp)
 
-![天堂下3](./images/天堂下3.webp)
+![天堂下3](/images/games/wiki/UNDERHEAVEN/天堂下3.webp)
 :::
 
 世界迎来了终结。但无偿加班却没有。
@@ -41,11 +41,11 @@ Ash的一生充满坎坷，即便在眼下这场麻烦之前也是如此。他�
 
 
 
-### <img src="./images/箭头.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="箭头"/> 探索米吉多的世界
+### <img src="/images/games/wiki/UNDERHEAVEN/箭头.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="箭头"/> 探索米吉多的世界
 深入探索地球最后幸存者的生活与文化，解开他们存在核心深处的谜团。
-### <img src="./images/箭头.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="箭头"/> 每个故事都有两面
+### <img src="/images/games/wiki/UNDERHEAVEN/箭头.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="箭头"/> 每个故事都有两面
 跟随Ash和Julian截然不同的视角，见证他们如何携手并肩为生存而战。
-### <img src="./images/箭头.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="箭头"/> 一个完全成型的未来
+### <img src="/images/games/wiki/UNDERHEAVEN/箭头.webp" width="25" style="display:inline-block; vertical-align:middle;" alt="箭头"/> 一个完全成型的未来
 欣赏大量手绘背景和动画CG，并在每次更新中不断扩充！
 
 
