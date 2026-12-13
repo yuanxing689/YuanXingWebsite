@@ -1,27 +1,79 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref, toValue } from 'vue'
+import { getGlassSurfaceStyle, toCssLength } from './chromeLayout.js'
 import { useLanguageSwitch } from '../../i18n/useLanguageSwitch.js'
 
-defineProps({
+const props = defineProps({
   fallback: {
     type: Boolean,
     default: false
+  },
+  layout: {
+    type: Object,
+    required: true
+  },
+  glassSurface: {
+    type: Object,
+    required: true
   }
 })
 
 const { isEnglish, label, targetLang, targetHref } = useLanguageSwitch()
 const starRef = ref(null)
+const activeLayout = computed(() => toValue(props.layout) || {})
 
-// 3D 导航星场景通过这个元素定位语言按钮的独立星星。
+// 玻璃和按钮共用同一组盒子尺寸；差异只在玻璃额外带圆角和共享材质。
+const boxStyle = computed(() => {
+  const layout = activeLayout.value
+
+  return {
+    top: toCssLength(layout.top),
+    right: toCssLength(layout.right),
+    width: toCssLength(layout.width),
+    height: toCssLength(layout.height),
+    '--language-switch-transform': layout.translateY || 'translateY(0)'
+  }
+})
+
+const glassStyle = computed(() => ({
+  ...boxStyle.value,
+  borderRadius: toCssLength(activeLayout.value.glassRadius),
+  ...getGlassSurfaceStyle(props.glassSurface)
+}))
+
+const anchorStyle = computed(() => ({
+  ...boxStyle.value,
+  justifyContent: activeLayout.value.justifyContent
+}))
+
+const starSlotStyle = computed(() => ({
+  width: toCssLength(activeLayout.value.starSlot),
+  height: toCssLength(activeLayout.value.starSlot)
+}))
+
+// 3D 导航星场景通过描述对象定位语言按钮的独立星星，不把 DOM 直接混进导航项。
 defineExpose({
-  getStarElement: () => starRef.value
+  getStarTarget: () => {
+    const layout = toValue(props.layout) || {}
+    return {
+      element: starRef.value,
+      scale: layout.starScale ?? 1,
+      glowScale: layout.glowScale ?? 1
+    }
+  }
 })
 </script>
 
 <template>
-  <span class="site-language-switch__glass" aria-hidden="true" />
+  <span
+    class="site-language-switch__glass"
+    :class="{ 'site-language-switch__glass--visible': activeLayout.glassVisible }"
+    :style="glassStyle"
+    aria-hidden="true"
+  />
   <a
     class="site-language-switch"
+    :style="anchorStyle"
     :href="targetHref"
     target="_self"
     :hreflang="targetLang"
@@ -29,7 +81,11 @@ defineExpose({
     :aria-label="label"
     :title="label"
   >
-    <span ref="starRef" class="site-language-switch__star-slot">
+    <span
+      ref="starRef"
+      class="site-language-switch__star-slot"
+      :style="starSlotStyle"
+    >
       <span
         v-if="fallback"
         class="site-language-switch__fallback"
@@ -50,29 +106,34 @@ defineExpose({
 .site-language-switch {
   position: fixed;
   z-index: 36;
-  top: 45px;
-  /* 32px 星槽 + 约 55px 标签，固定宽度让星心落在第四个 124px 槽位。 */
-  right: 50px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  width: 94px;
-  height: 32px;
   color: #e8f2ff;
   text-decoration: none;
   pointer-events: auto;
   touch-action: manipulation;
-  transform: translateY(-50%);
+  transform: var(--language-switch-transform, translateY(-50%));
 }
 
 .site-language-switch__glass {
+  position: fixed;
+  z-index: 30;
   display: none;
+  border: var(--chrome-glass-border);
+  background: var(--chrome-glass-background);
+  box-shadow: var(--chrome-glass-box-shadow);
+  backdrop-filter: var(--chrome-glass-backdrop-filter);
+  -webkit-backdrop-filter: var(--chrome-glass-webkit-backdrop-filter);
+  pointer-events: none;
+}
+
+.site-language-switch__glass--visible {
+  display: block;
 }
 
 .site-language-switch__star-slot {
   display: grid;
-  width: 32px;
-  height: 32px;
   place-items: center;
   flex: none;
 }
@@ -115,7 +176,7 @@ defineExpose({
 }
 
 .site-language-switch:active {
-  transform: translateY(-50%) scale(0.98);
+  transform: var(--language-switch-transform, translateY(-50%)) scale(0.98);
 }
 
 .site-language-switch:focus-visible {
@@ -134,53 +195,6 @@ defineExpose({
   .site-language-switch,
   .site-language-switch__label {
     transition: none;
-  }
-}
-
-@media (max-width: 680px) {
-  .site-language-switch__glass {
-    position: fixed;
-    z-index: 30;
-    top: 8px;
-    right: 14px;
-    display: block;
-    width: 100px;
-    height: 46px;
-    border: 1px solid rgba(157, 185, 255, 0.18);
-    border-radius: 16px;
-    background: linear-gradient(
-      180deg,
-      rgba(9, 18, 42, 0.72),
-      rgba(5, 11, 28, 0.52)
-    );
-    box-shadow:
-      0 14px 44px rgba(1, 5, 18, 0.3),
-      inset 0 1px 0 rgba(217, 232, 255, 0.06);
-    backdrop-filter: blur(18px) saturate(125%);
-    -webkit-backdrop-filter: blur(18px) saturate(125%);
-    pointer-events: none;
-  }
-
-  .site-language-switch {
-    top: 8px;
-    right: 14px;
-    width: 100px;
-    height: 46px;
-    justify-content: center;
-    transform: none;
-  }
-
-  .site-language-switch__star-slot {
-    width: 32px;
-    height: 32px;
-  }
-
-  .site-language-switch__label {
-    font-size: 0.8125rem;
-  }
-
-  .site-language-switch:active {
-    transform: scale(0.98);
   }
 }
 </style>

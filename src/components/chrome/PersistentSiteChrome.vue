@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import BrandWordmark from './BrandWordmark.vue'
 import SpaceBackdrop from './SpaceBackdrop.vue'
 import { getBrandGeometry } from './brandGeometry.js'
+import { getChromeLayout } from './chromeLayout.js'
 import { usePersistentCosmicScenes } from '../../visuals/cosmos/usePersistentCosmicScenes.js'
 import { useSiteNavigation } from './useSiteNavigation.js'
 import SiteBrandButton from './SiteBrandButton.vue'
@@ -76,6 +77,10 @@ const languageSwitchRef = ref(null)
 const brandTransitioning = ref(false)
 let brandTransitionCount = 0
 
+const chromeLayout = computed(() => getChromeLayout(props.viewport, {
+  navigationItemCount: props.sections.length
+}))
+
 const {
   items: navigationItems
 } = useSiteNavigation({
@@ -84,7 +89,8 @@ const {
   scrollProgress: computed(() => props.scrollProgress),
   isHome: computed(() => props.home),
   activeSection: computed(() => props.activeSection),
-  homeHref: computed(() => props.brandHref)
+  homeHref: computed(() => props.brandHref),
+  layout: computed(() => chromeLayout.value.nav)
 })
 
 const brandGeometry = computed(() => getBrandGeometry({
@@ -130,7 +136,7 @@ function getMainLogoOpacity() {
 function getNavigationItems() {
   return [
     ...navigationItems.value,
-    languageSwitchRef.value?.getStarElement?.()
+    languageSwitchRef.value?.getStarTarget?.()
   ].filter(Boolean)
 }
 
@@ -220,6 +226,7 @@ defineExpose({
       :layout-style="brandLayoutStyle"
       :mark-opacity="logoHandoffProgress"
       :glass-visible="brandGlassVisible"
+      :glass-surface="chromeLayout.glassSurface"
       @brand-select="emit('brand-select', $event)"
     />
 
@@ -238,6 +245,8 @@ defineExpose({
 
     <SiteNavigation
       :items="navigationItems"
+      :layout="chromeLayout.nav"
+      :glass-surface="chromeLayout.glassSurface"
       :home="home"
       :glass-visible="navigationGlassVisible"
       :locked="locked"
@@ -247,6 +256,8 @@ defineExpose({
 
     <SiteLanguageSwitch
       ref="languageSwitchRef"
+      :layout="chromeLayout.utility"
+      :glass-surface="chromeLayout.glassSurface"
       :fallback="navigationSceneFailed"
     />
   </div>

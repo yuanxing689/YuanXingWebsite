@@ -365,7 +365,14 @@ export function createNavigationStarField({ count = 4 } = {}) {
     if (changed) introAttribute.needsUpdate = true
   }
 
-  function setTransform(index, position, quaternion, scale, rotationZ) {
+  function setTransform(
+    index,
+    position,
+    quaternion,
+    scale,
+    rotationZ,
+    glowScale = 1
+  ) {
     instanceMatrix.compose(position, quaternion, scale)
     stars.setMatrixAt(index, instanceMatrix)
 
@@ -379,7 +386,9 @@ export function createNavigationStarField({ count = 4 } = {}) {
     const glow = glows[index]
     glow.position.copy(position)
     glow.position.z -= 0.06
-    glow.scale.set(scale.x * 6.5 * introScale, scale.x * 6.5 * introScale, 1)
+    // glowScale 只影响炫光平面，星体和外壳保持由 scale 决定的体量。
+    const glowSize = scale.x * 6.5 * introScale * glowScale
+    glow.scale.set(glowSize, glowSize, 1)
     glow.rotation.set(0, 0, rotationZ)
   }
 
@@ -444,9 +453,17 @@ export function createNavigationStarUpdater(field) {
       if (!target) return
 
       const variant = field.variants[index % field.variants.length]
-      const rect = typeof target.getBoundingClientRect === 'function'
-        ? target.getBoundingClientRect()
-        : null
+      // 目标支持三种形式：普通导航项 { x, y }、语言按钮描述对象和旧 DOM 元素。
+      const element = target.element ??
+        (typeof target.getBoundingClientRect === 'function' ? target : null)
+      if (!element && !(Number.isFinite(target.x) && Number.isFinite(target.y))) {
+        return
+      }
+      const targetScale = Number.isFinite(target.scale) ? target.scale : 1
+      const targetGlowScale = Number.isFinite(target.glowScale)
+        ? target.glowScale
+        : 1
+      const rect = element?.getBoundingClientRect?.() ?? null
       const x = rect
         ? rect.left + rect.width / 2 - bounds.left
         : target.x * bounds.width
@@ -465,7 +482,8 @@ export function createNavigationStarUpdater(field) {
         rect ? Math.min(rect.width, rect.height) : NAVIGATION_ICON_PIXEL_SIZE,
         28
       )
-      const worldSize = (pixelSize / bounds.width) * worldWidth * 0.52
+      const worldSize =
+        (pixelSize / bounds.width) * worldWidth * 0.52 * targetScale
       const scaleBreath = reducedMotion ? 1 : 1 + navBreath * 0.06
 
       position.set(
@@ -476,7 +494,14 @@ export function createNavigationStarUpdater(field) {
       euler.set(tiltX, tiltY, rotationZ)
       rotation.setFromEuler(euler)
       scale.setScalar(worldSize * variant.scale * scaleBreath)
-      field.setTransform(index, position, rotation, scale, euler.z)
+      field.setTransform(
+        index,
+        position,
+        rotation,
+        scale,
+        euler.z,
+        targetGlowScale
+      )
     })
 
     field.commit()

@@ -25,6 +25,25 @@ function getBrandLayout(viewport) {
   }
 }
 
+// 品牌玻璃的数值几何：既是 SiteBrandButton 的定位来源，也供 chromeLayout 复用。
+function createBrandGlass(layout) {
+  // 字标宽度 = 字号 × (4 个汉字 + 5 段字距)，5 段 = 4 个字距 + 1 个左侧补偿。
+  // 得意黑是窄体，汉字步进只有 0.8em，和雅黑的 1em 不同，系数须随之重算：
+  // 4 × 0.8 + 5 × 0.14 = 3.9。改字号或 letter-spacing 时必须同步这里。
+  const wordmarkWidth = layout.wordmarkFontSize * 3.9
+  const top = layout.insetY - BRAND_PADDING
+  const height = layout.logoSize + BRAND_PADDING * 2
+
+  return {
+    top,
+    left: layout.insetX - BRAND_PADDING,
+    width:
+      layout.wordmarkLeft - layout.insetX + wordmarkWidth + BRAND_PADDING * 2,
+    height,
+    centerY: top + height / 2
+  }
+}
+
 function getHeroAnchorStyle(viewport, layout, progress) {
   const startSize = Math.min(viewport.width * 0.68, 620, viewport.height * 0.72)
   const size = lerp(startSize, layout.logoSize, progress)
@@ -51,19 +70,21 @@ function getWordmarkStyle(viewport, layout, progress) {
 }
 
 function getBrandHomeStyle(layout) {
-  // 字标宽度 = 字号 × (4 个汉字 + 5 段字距)，5 段 = 4 个字距 + 1 个左侧补偿。
-  // 得意黑是窄体，汉字步进只有 0.8em，和雅黑的 1em 不同，系数须随之重算：
-  // 4 × 0.8 + 5 × 0.14 = 3.9。改字号或 letter-spacing 时必须同步这里。
-  const wordmarkWidth = layout.wordmarkFontSize * 3.9
+  const brandGlass = createBrandGlass(layout)
 
   return {
-    left: `${layout.insetX - BRAND_PADDING}px`,
-    top: `${layout.insetY - BRAND_PADDING}px`,
-    width: `${layout.wordmarkLeft - layout.insetX + wordmarkWidth + BRAND_PADDING * 2}px`,
-    height: `${layout.logoSize + BRAND_PADDING * 2}px`,
+    left: `${brandGlass.left}px`,
+    top: `${brandGlass.top}px`,
+    width: `${brandGlass.width}px`,
+    height: `${brandGlass.height}px`,
     '--brand-logo-size': `${layout.logoSize}px`,
     '--brand-padding': `${BRAND_PADDING}px`
   }
+}
+
+/** 供 chromeLayout 直接获取品牌玻璃的数值几何。 */
+export function getBrandGlassMetrics(viewport) {
+  return createBrandGlass(getBrandLayout(viewport))
 }
 
 export function getBrandGeometry({
@@ -82,6 +103,7 @@ export function getBrandGeometry({
     heroAnchorStyle: getHeroAnchorStyle(viewport, layout, progress),
     wordmarkStyle: getWordmarkStyle(viewport, layout, progress),
     brandHomeStyle: getBrandHomeStyle(layout),
+    brandGlass: createBrandGlass(layout),
     brandReady: isHome && progress > 0.96
   }
 }

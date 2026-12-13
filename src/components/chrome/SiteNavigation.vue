@@ -1,10 +1,20 @@
 <script setup>
+import { computed } from 'vue'
+import { getGlassSurfaceStyle, toCssLength } from './chromeLayout.js'
 import { useUiMessages } from '../../i18n/useUiMessages.js'
 
-defineProps({
+const props = defineProps({
   items: {
     type: Array,
     default: () => []
+  },
+  layout: {
+    type: Object,
+    required: true
+  },
+  glassSurface: {
+    type: Object,
+    required: true
   },
   home: {
     type: Boolean,
@@ -27,10 +37,25 @@ defineProps({
 const emit = defineEmits(['item-select'])
 const ui = useUiMessages()
 
+const glassStyle = computed(() => {
+  const glass = props.layout.glass
+
+  return {
+    top: toCssLength(glass.top),
+    left: toCssLength(glass.left),
+    right: toCssLength(glass.right),
+    height: toCssLength(glass.height),
+    borderRadius: toCssLength(glass.radius),
+    ...getGlassSurfaceStyle(props.glassSurface)
+  }
+})
+
 function getItemStyle(item) {
   return {
     left: `${item.x * 100}%`,
-    top: `${item.y * 100}%`
+    top: `${item.y * 100}%`,
+    width: toCssLength(props.layout.itemSize),
+    height: toCssLength(props.layout.itemSize)
   }
 }
 
@@ -43,6 +68,7 @@ function forwardItemSelect(event, item) {
   <div
     class="star-navigation-glass"
     :class="{ 'star-navigation-glass--visible': glassVisible }"
+    :style="glassStyle"
     aria-hidden="true"
   />
 
@@ -90,22 +116,11 @@ function forwardItemSelect(event, item) {
 .star-navigation-glass {
   position: fixed;
   z-index: 29;
-  top: 12px;
-  right: clamp(20px, 2vw, 28px);
-  left: clamp(20px, 2vw, 28px);
-  height: 64px;
-  border: 1px solid rgba(157, 185, 255, 0.18);
-  border-radius: 18px;
-  background: linear-gradient(
-    180deg,
-    rgba(9, 18, 42, 0.72),
-    rgba(5, 11, 28, 0.52)
-  );
-  box-shadow:
-    0 14px 44px rgba(1, 5, 18, 0.3),
-    inset 0 1px 0 rgba(217, 232, 255, 0.06);
-  backdrop-filter: blur(18px) saturate(125%);
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border: var(--chrome-glass-border);
+  background: var(--chrome-glass-background);
+  box-shadow: var(--chrome-glass-box-shadow);
+  backdrop-filter: var(--chrome-glass-backdrop-filter);
+  -webkit-backdrop-filter: var(--chrome-glass-webkit-backdrop-filter);
   opacity: 0;
   pointer-events: none;
   transition: opacity 220ms ease;
@@ -118,8 +133,6 @@ function forwardItemSelect(event, item) {
 .star-navigation__link {
   position: absolute;
   display: grid;
-  width: 52px;
-  height: 52px;
   place-items: center;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -185,20 +198,6 @@ function forwardItemSelect(event, item) {
     bottom: auto;
     left: 0;
     height: var(--site-viewport-height, 100svh);
-  }
-
-  .star-navigation-glass {
-    top: calc(var(--site-viewport-height, 100svh) - 116px);
-    right: 12px;
-    bottom: auto;
-    left: 12px;
-    height: 104px;
-    border-radius: 24px;
-  }
-
-  .star-navigation__link {
-    width: 48px;
-    height: 48px;
   }
 
   .star-navigation__label {
