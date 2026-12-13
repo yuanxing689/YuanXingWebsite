@@ -1,7 +1,7 @@
 ---
 type: game
 id: big sir
-title: Bid Sir
+title: Big Sir
 titleTemplate: true
 description: big sir Sinicized Wiki
 status: released
