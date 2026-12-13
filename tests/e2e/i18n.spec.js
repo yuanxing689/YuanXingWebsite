@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import {
   HOME_PATH_EN,
+  NAVIGATION,
   navigateHomeSection,
   waitForHomeReady
 } from './helpers/site.js'
@@ -16,6 +17,28 @@ const GAME_SLUGS = [
   'UNDERHEAVEN',
   'WANDERER'
 ]
+
+test('i18n：英文首页使用英文 UI 与英文导航地址', async ({ page }) => {
+  await page.goto(HOME_PATH_EN)
+
+  await expect(page.locator('main.home-page')).toBeVisible()
+  await expect(page.locator(NAVIGATION)).toHaveAttribute(
+    'aria-label',
+    'Main navigation'
+  )
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.locator('h1#home-title')).toHaveText('YuanXing Federation')
+  await expect(page.locator('.brand-wordmark__base')).toHaveText('YuanXing')
+  await expect(page.locator('.game-carousel')).toHaveAttribute(
+    'aria-label',
+    'Localized games'
+  )
+  for (const id of ['about', 'games', 'links']) {
+    await expect(
+      page.locator(`${NAVIGATION} a[data-section-link="${id}"]`)
+    ).toHaveAttribute('href', `/en/#${id}`)
+  }
+})
 
 test('i18n：语言切换使用当前首页板块的 hash', async ({ page }) => {
   await page.goto('/en/?intro=off#games')
