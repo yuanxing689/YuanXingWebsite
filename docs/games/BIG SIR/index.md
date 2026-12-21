@@ -8,6 +8,7 @@ status: released
 order: 100
 cover: /images/games/BIG.webp
 draft: false
+detailLanguage: en
 ---
 
 ## 项目简介

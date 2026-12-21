@@ -5,6 +5,7 @@ import {
   navigateHomeSection,
   waitForHomeReady
 } from './helpers/site.js'
+import { readGameDetailLanguageIndex } from '../../docs/.vitepress/data/gameDetailLanguageIndex.js'
 
 const GAME_SLUGS = [
   'BIG SIR',
@@ -17,6 +18,7 @@ const GAME_SLUGS = [
   'UNDERHEAVEN',
   'WANDERER'
 ]
+const detailLanguages = readGameDetailLanguageIndex()
 
 test('i18n：英文首页使用英文 UI 与英文导航地址', async ({ page }) => {
   await page.goto(HOME_PATH_EN)
@@ -50,7 +52,7 @@ test('i18n：语言切换使用当前首页板块的 hash', async ({ page }) => 
   await expect(page).toHaveURL(/\/#about$/)
 })
 
-test('i18n：英文首页的游戏卡片落到中文详情', async ({ page }) => {
+test('i18n：英文首页卡片按 detailLanguage 指向对应详情', async ({ page }) => {
   await page.goto(HOME_PATH_EN)
   await waitForHomeReady(page)
 
@@ -58,13 +60,39 @@ test('i18n：英文首页的游戏卡片落到中文详情', async ({ page }) =>
     (links) => links.map((link) => link.getAttribute('href'))
   )
   expect(hrefs).toHaveLength(GAME_SLUGS.length)
-  expect(hrefs.every((href) => href?.startsWith('/games/'))).toBe(true)
-  expect(hrefs).toContain('/games/markskeys/')
+  for (const [slug, language] of Object.entries(detailLanguages)) {
+    const href = language === 'en' ? `/en/games/${slug}/` : `/games/${slug}/`
+    expect(hrefs).toContain(href)
+  }
 
   await page.goto('/games/markskeys/?motion=off')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await expect(page.locator('.game-article-hero__title')).toHaveText('马克的钥匙')
   await expect(page.locator('.game-article-body')).toContainText('我们的生命太过短暂')
+})
+
+test('i18n：detailLanguage: en 的游戏开放英文详情并双向切换', async ({ page }) => {
+  const enabledSlugs = Object.entries(detailLanguages)
+    .filter(([, language]) => language === 'en')
+    .map(([slug]) => slug)
+  expect(enabledSlugs.length).toBeGreaterThan(0)
+
+  for (const slug of enabledSlugs) {
+    await page.goto(`/en/games/${encodeURIComponent(slug)}/?motion=off`)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('.game-article-body')).toBeAttached()
+    await expect(page.locator('a.site-language-switch')).toHaveAttribute(
+      'href',
+      `/games/${slug}/`
+    )
+
+    await page.goto(`/games/${encodeURIComponent(slug)}/?motion=off`)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+    await expect(page.locator('a.site-language-switch')).toHaveAttribute(
+      'href',
+      `/en/games/${slug}/`
+    )
+  }
 })
 
 test('i18n：中文详情页的语言入口退回英文首页游戏区', async ({ page }) => {
