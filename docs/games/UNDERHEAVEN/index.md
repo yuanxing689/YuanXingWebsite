@@ -8,6 +8,7 @@ status: translating
 order: 20
 cover: /images/games/天堂下.webp
 draft: false
+detailLanguage: zh
 entryAnimation: sunrise
 ---
 

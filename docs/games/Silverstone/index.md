@@ -8,6 +8,7 @@ status: translating
 order: 60
 cover: /images/games/银石.webp
 draft: false
+detailLanguage: zh
 ---
 
 > 回去本就是个错误。有些事最好还是留在过去，因为银石镇里唯一依然存活着的，只有痛苦与折磨的化身。{.text-center}

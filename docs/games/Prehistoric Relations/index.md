@@ -8,6 +8,7 @@ status: translating
 order: 70
 cover: /images/games/PR.webp
 draft: false
+detailLanguage: zh
 ---
 
 史前混蛋——妈妈生的{.text-right}

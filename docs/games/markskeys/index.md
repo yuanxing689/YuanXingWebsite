@@ -8,6 +8,7 @@ status: released
 order: 90
 cover: /images/games/马克的钥匙.webp
 draft: false
+detailLanguage: zh
 entryAnimation: burn
 entryOptions:
   lines:

@@ -8,6 +8,7 @@ status: translating
 order: 30
 cover: /images/games/四海.webp
 draft: false
+detailLanguage: zh
 entryAnimation: blastdoor
 entryOptions:
   chargeDuration: 3030

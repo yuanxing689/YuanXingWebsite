@@ -8,6 +8,7 @@ status: released
 order: 50
 cover: /images/games/游荡者.webp
 draft: false
+detailLanguage: zh
 ---
 
 >待补充

@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import {
   DETAIL_LANGUAGES,
   getDetailLanguage,
@@ -52,6 +55,16 @@ test('详情语言：索引覆盖中文游戏页，未开放英文的页面进�
       language !== DETAIL_LANGUAGES.EN,
       `英文页构建排除应与 detailLanguage 一致：${slug}`
     )
+  }
+})
+
+test('详情语言：每个中文游戏页 frontmatter 都显式声明 detailLanguage', () => {
+  const root = fileURLToPath(new URL('../..', import.meta.url))
+
+  for (const slug of Object.keys(readGameDetailLanguageIndex())) {
+    const source = readFileSync(join(root, 'docs/games', slug, 'index.md'), 'utf8')
+    const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] || ''
+    assert.match(frontmatter, /^detailLanguage: (zh|en)$/m, `缺少 detailLanguage：${slug}`)
   }
 })
 

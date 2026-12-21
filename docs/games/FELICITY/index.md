@@ -8,6 +8,7 @@ status: translating
 order: 40
 cover: /images/games/FELICITY.webp
 draft: false
+detailLanguage: zh
 entryAnimation: tearwave
 entryOptions:
   eyeOpenDuration: 1600

@@ -8,6 +8,7 @@ status: translating
 order: 10
 cover: /images/games/未行之途.webp
 draft: false
+detailLanguage: zh
 ---
 
 不惧远高，不惧坠落，{.text-right}
