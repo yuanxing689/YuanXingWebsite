@@ -12,9 +12,9 @@ draft: false
 
 ## 项目简介
 ::: media-flow right
-![1](./images/1.webp)
+![1](/images/games/wiki/BIG%20SIR/1.webp)
 
-![2](./images/2.webp)
+![2](/images/games/wiki/BIG%20SIR/2.webp)
 :::
 
 仅限成人：内容包含血腥、身体恐怖、暴力、侮辱性言论及英国角色​

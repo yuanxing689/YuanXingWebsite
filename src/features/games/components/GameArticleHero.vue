@@ -1,7 +1,9 @@
 <script setup>
 import { computed } from 'vue'
+import { useData } from 'vitepress'
 import { toSiteHref } from '../../../app/navigation/sitePaths.js'
 import { getGameStatusLabel } from '../gameStatus.js'
+import { useUiMessages } from '../../../i18n/useUiMessages.js'
 
 const props = defineProps({
   frontmatter: {
@@ -9,6 +11,8 @@ const props = defineProps({
     required: true
   }
 })
+const { localeIndex } = useData()
+const ui = useUiMessages()
 
 const transitionId = computed(() => {
   const source = String(
@@ -25,9 +29,11 @@ const titleTransitionName = computed(
 const statusTransitionName = computed(
   () => `game-status-${transitionId.value}`
 )
-const title = computed(() => props.frontmatter.title || '未命名游戏')
+const title = computed(
+  () => props.frontmatter.title || ui.value.gameUntitled
+)
 const statusLabel = computed(
-  () => getGameStatusLabel(props.frontmatter.status)
+  () => getGameStatusLabel(props.frontmatter.status, localeIndex.value)
 )
 </script>
 
@@ -42,7 +48,7 @@ const statusLabel = computed(
           v-if="frontmatter.cover"
           class="game-article-hero__cover"
           :src="toSiteHref(frontmatter.cover)"
-          :alt="`${title} 封面`"
+          :alt="ui.gameCoverAlt(title)"
           decoding="async"
           fetchpriority="high"
         />

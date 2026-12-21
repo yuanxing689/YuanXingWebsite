@@ -18,7 +18,7 @@
       <slot v-if="!lines.length" />
     </section>
 
-    <div ref="hint" class="burn-intro__hint">点 击 点 燃</div>
+    <div ref="hint" class="burn-intro__hint">{{ hintText }}</div>
     <!-- 纸面、火焰、灰烬和烧穿的洞都画在这块全屏画布上 -->
     <canvas ref="fire" class="burn-intro__fire"></canvas>
   </div>
@@ -37,6 +37,7 @@ const emit = defineEmits(['done'])
 
 // 文案同时用于 DOM 舞台和画布纸面，保持同一来源。
 const lines = computed(() => props.options.lines ?? [])
+const hintText = computed(() => props.options.hint || '点 击 点 燃')
 
 const intro = ref(null)
 const hint = ref(null)

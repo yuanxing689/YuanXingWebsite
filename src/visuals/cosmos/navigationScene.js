@@ -21,7 +21,7 @@ export function createNavigationScene(canvas, {
   const renderer = createCosmicRenderer(canvas)
   const scene = new THREE.Scene()
   const camera = createCosmicCamera()
-  const field = createNavigationStarField({ count: 3 })
+  const field = createNavigationStarField({ count: 4 })
   const updateStars = createNavigationStarUpdater(field)
   const bloom = createLogoBloom(renderer, scene, camera, {
     enabled: !isSoftwareCosmicRenderer(renderer)

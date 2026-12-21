@@ -15,11 +15,11 @@ draft: false
 ## 项目简介
 
 ::: media-flow right
-![1](./images/1.webp)
+![1](/images/games/wiki/Silverstone/1.webp)
 
-![2](./images/2.webp)
+![2](/images/games/wiki/Silverstone/2.webp)
 
-![3](./images/3.webp)
+![3](/images/games/wiki/Silverstone/3.webp)
 :::
 
 俄勒冈州的沿海鬼镇“银石镇”（Silverstone），人口不足50人。
