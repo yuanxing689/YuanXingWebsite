@@ -194,7 +194,8 @@ export function createLogoScene(canvas, {
     motion: 0,
     nav1: 0,
     nav2: 0,
-    nav3: 0
+    nav3: 0,
+    nav4: 0
   }
   const STAR_LIGHT_INTENSITY = starLight.intensity
   let mainLogoOpacity = 1

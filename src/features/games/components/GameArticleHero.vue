@@ -1,7 +1,9 @@
 <script setup>
 import { computed } from 'vue'
+import { useData } from 'vitepress'
 import { toSiteHref } from '../../../app/navigation/sitePaths.js'
 import { getGameStatusLabel } from '../gameStatus.js'
+import { useUiMessages } from '../../../i18n/useUiMessages.js'
 
 const props = defineProps({
   frontmatter: {
@@ -9,6 +11,8 @@ const props = defineProps({
     required: true
   }
 })
+const { localeIndex } = useData()
+const ui = useUiMessages()
 
 const transitionId = computed(() => {
   const source = String(
@@ -25,9 +29,11 @@ const titleTransitionName = computed(
 const statusTransitionName = computed(
   () => `game-status-${transitionId.value}`
 )
-const title = computed(() => props.frontmatter.title || '未命名游戏')
+const title = computed(
+  () => props.frontmatter.title || ui.value.gameUntitled
+)
 const statusLabel = computed(
-  () => getGameStatusLabel(props.frontmatter.status)
+  () => getGameStatusLabel(props.frontmatter.status, localeIndex.value)
 )
 </script>
 
@@ -42,7 +48,7 @@ const statusLabel = computed(
           v-if="frontmatter.cover"
           class="game-article-hero__cover"
           :src="toSiteHref(frontmatter.cover)"
-          :alt="`${title} 封面`"
+          :alt="ui.gameCoverAlt(title)"
           decoding="async"
           fetchpriority="high"
         />
@@ -83,7 +89,7 @@ const statusLabel = computed(
   aspect-ratio: 1920 / 1080;
   place-items: center;
   border: 1px solid rgba(157, 185, 255, 0.28);
-  border-radius: 18px;
+  border-radius: var(--game-cover-radius);
   background:
     radial-gradient(circle at 50% 50%, rgba(75, 136, 230, 0.24), transparent 54%),
     rgba(4, 9, 24, 0.94);
@@ -164,25 +170,28 @@ html.game-route-transitioning .game-article-hero__meta::before {
 .game-article-hero__status {
   position: relative;
   z-index: 1;
+  display: inline-flex;
   flex: none;
-  padding: 7px 12px;
-  border: 1px solid rgba(255, 240, 174, 0.28);
-  border-radius: 999px;
-  background: rgba(4, 9, 24, 0.6);
-  color: var(--star-warm);
-  font-size: 0.78rem;
+  align-items: center;
+  gap: 6px;
+  color: rgba(232, 238, 252, 0.7);
+  font-size: 0.75rem;
   line-height: 1.2;
-  letter-spacing: 0.1em;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+  letter-spacing: 0.14em;
+}
+
+.game-article-hero__status::before {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--star-warm);
+  content: '';
 }
 
 @media (max-width: 680px) {
   .game-article-hero {
     margin-bottom: 20px;
-  }
-
-  .game-article-hero__cover-frame {
-    border-radius: 14px;
   }
 
   .game-article-hero__meta {
@@ -197,9 +206,5 @@ html.game-route-transitioning .game-article-hero__meta::before {
     font-size: clamp(1.6rem, 9vw, 2.4rem);
   }
 
-  .game-article-hero__status {
-    padding: 4px 8px;
-    font-size: 0.68rem;
-  }
 }
 </style>

@@ -8,7 +8,7 @@
 ### 0.1 三十秒建立认知
 
 - 静态站：VitePress 1.6 + Vue 3.5 + Three.js 0.172，没有后端、没有数据库。
-- 两个入口：`docs/index.md`（首页）和 `docs/games/<slug>/index.md`（详情页）。
+- 两个内容入口：中文 `docs/index.md` + `docs/games/<slug>/index.md`，英文 `docs/en/index.md` + `docs/en/games/<slug>/index.md`。
 - 一个组合根：`Layout.vue` 管持久导航、页面内容、游戏头部和入场动画宿主。
 - 三个全局单例：`useHomePageState`（首页滚动/视口）、`usePersistentCosmicScenes`（Three.js 循环）、`GameEntryOverlay`（入场动画）。
 - 一个导航入口：`navigationCoordinator`；组件不要直接 `router.go` 或 `history.back()`。
@@ -34,6 +34,7 @@
 | 改视觉/Three.js | `src/visuals/cosmos/`、`theme.css` | 不要起第二个渲染循环 |
 | 改移动端交互 | `src/styles/global.css`、对应组件样式 | 不要用 hover 表达触摸状态 |
 | 改导航/历史 | `src/app/navigation/`、`useSiteRouteTransitions.js` | 不要绕过协调器提交 |
+| 改多语言 | `docs/en/**`、`src/i18n/messages.js`、`config.mjs` 的 locales | 不要把英文 UI 文案写进 Markdown |
 
 ### 0.4 五条会立刻改坏的规则
 
@@ -48,6 +49,7 @@
 - 入场动画迁出主题目录，统一为 `entryAnimation` + 注册表。
 - 带入场动画的页面从卡片进入改用淡入，不再做共享元素过渡。
 - 移动端点按的 UA 蓝色高亮和 `.dl-btn` 粘滞 hover 已修掉。
+- 2026-12-13 增加 `/en/` 英文站、共享正文图片目录和 UI 文案字典；详见 §11。
 - 细节见 §8；改这些区域前先读 §6。
 
 ### 0.6 本地维护文件
@@ -69,12 +71,14 @@
 docs/
 ├─ index.md                     # 首页：注册 section 组件
 ├─ home/{about,games,links}.md  # 首页文案源（被 srcExclude 排除独立路由）
-├─ games/<slug>/{index.md,images/}
+├─ games/<slug>/index.md
+├─ en/                          # 英文页面与首页文案
+├─ public/images/games/wiki/    # 中英文共享的正文图片
 ├─ fixtures/                    # 仅测试夹具，生产构建排除
 ├─ public/                      # 站点根静态资源（封面、品牌图）
 └─ .vitepress/
    ├─ config.mjs                # base、srcExclude、head、sitemap
-   ├─ data/{home.data.js,games.data.js}
+   ├─ data/{home.data.js,home.en.data.js,games.data.js,games.en.data.js}
    ├─ markdown/{mediaContainers.js,siteImages.js}
    └─ theme/{index.js,Layout.vue,theme.css,components/Tabber.vue}
 src/
@@ -85,6 +89,7 @@ src/
 │  └─ NotFoundPage.vue
 ├─ assets/fonts/
 ├─ components/chrome/           # 持久导航、品牌、字标、背景、导航位置模型
+├─ i18n/                        # UI 文案字典与 locale 读取
 ├─ features/
 │  ├─ games/                    # 轮播、卡片、详情头部、游戏状态、入场动画
 │  └─ home/                     # 首页状态、滚动、开场、历史、恢复、section 组件
@@ -142,7 +147,7 @@ tests/{unit,e2e}                 # node:test 契约 + Playwright 行为
 ## 5. 新增游戏
 
 1. 新建 `docs/games/<slug>/index.md`。`slug` 用稳定的英文或拼音，发布后不要改名（URL 由目录名决定）。
-2. 封面放 `docs/public/images/games/`，frontmatter 用站点绝对路径引用；正文图放 `docs/games/<slug>/images/`，Markdown 用相对路径。
+2. 封面放 `docs/public/images/games/`，frontmatter 用站点绝对路径引用；正文图放 `docs/public/images/games/wiki/<slug>/`，中英文 Markdown 都用站点绝对路径。
 3. 写 frontmatter：
 
 ```yaml
@@ -172,7 +177,7 @@ draft: false
 - `status` 支持 `planned` / `translating` / `released` / `paused`，未知值原样显示。
 - `cover` 建议用 `1920×1080` 横版；缺省显示星形占位。
 - `draft: true` 只过滤首页卡片，页面仍会构建并进 sitemap；不希望被收录的页面放 `docs/fixtures/`。
-- 入场动画只有 `entryAnimation` 一个字段（`burn` / `sunrise`），不存在的 id 视同没写；不要新增动画专属布尔字段。
+- 入场动画只有 `entryAnimation` 一个字段（`burn` / `sunrise` / `tearwave` / `blastdoor`），不存在的 id 视同没写；不要新增动画专属布尔字段。
 
 正文只写内容：不要重复一级标题、不要重复“汉化状态”行；图片用 `media-block` / `media-flow` / `media-grid` / `media-strip` 容器，具体写法见 `docs/games/README.md`。
 
@@ -213,8 +218,10 @@ src/features/games/entry/
 ├─ entrySession.js        # 会话去重（默认关闭）
 ├─ contracts.js           # 组件契约（JSDoc）
 └─ animations/
-   ├─ burn/{BurnEntry.vue,burn.css}
-   └─ sunrise/{SunriseEntry.vue,sunrise.css}
+   ├─ burn/{BurnEntry.vue,burn.css,burnSound.js}
+   ├─ sunrise/{SunriseEntry.vue,sunrise.css}
+   ├─ tearwave/{TearwaveEntry.vue,tearwave.css,tearwaveTexture.js}
+   └─ blastdoor/{BlastdoorEntry.vue,blastdoor.css,blastdoorSound.js}
 ```
 
 组件契约：
@@ -239,7 +246,7 @@ src/features/games/entry/
 
 - 文案只改 frontmatter 的 `entryOptions.lines`，不要复制组件。
 - `SunriseEntry` 的 `duration` / `delayBefore` 等参数目前只控制卸载计时，CSS 关键帧时长仍写死在 `sunrise.css`；改时长要两边一起改。
-- 两个动画目前都没处理 `prefers-reduced-motion`，属于已知缺口；补的时候直接走终态，不要只关掉 CSS 动画。
+- 四个动画都已处理 `prefers-reduced-motion`；新增动画要同样支持减少动态效果，直接呈现终态，不要只关掉 CSS 动画。
 - 未注册 id 会被当作“没有入场动画”，不会报错；新增 id 必须同时改 `ENTRY_ANIMATIONS` 和注册表。
 
 ## 7. 首页维护
@@ -308,3 +315,13 @@ src/features/games/entry/
 - 不新增第二个 Three.js 渲染循环或全局滚动监听。
 - 不在按钮上依赖 hover 表达移动端状态。
 - 不在源码、日志、提交信息里写未脱敏凭据。
+
+## 11. 多语言（2026-12）
+
+- 中文是默认语言，继续使用根路径 `/`；英文使用 `/en/`，不要新增 `/zh/`。
+- 英文页面镜像放在 `docs/en/`，目录层级和中文保持一致；`docs/en/games/<slug>/index.md` 对应 `/en/games/<slug>/`。
+- 英文 UI 文案统一放在 `src/i18n/messages.js`，组件通过 `useUiMessages()` 读取；不要把 UI 文案写进 Markdown。
+- 首页路径必须统一使用 `homeHref`（`/` 或 `/en/`），不要在 `useSiteRouteTransitions`、`useHomeHistory`、`useSiteNavigation` 或 404 里重新写死根路径。
+- 语言切换使用 `useLanguageSwitch.js` 计算目标地址，由 `SiteLanguageSwitch.vue` 固定在右上角；它复用导航星的低模 3D 星星，但不进入导航项列表。
+- 游戏详情页语言开关在中文游戏页 frontmatter 的 `detailLanguage`（`zh | en`，缺省 `zh`）。只有 `en` 才生成英文详情并开放 `/games/<slug>/` ↔ `/en/games/<slug>/` 切换；其余英文首页卡片回退中文详情。判定统一走 `src/features/games/detailLanguage.js` 的 `getDetailLanguage`，loader 投影 `detailLanguage` + `detailPath`，卡片链接用 `detailPath`；`config.mjs` 按同一索引把未开放的英文页从 `srcExclude` 排除，并不输出 `hreflang=en` / `og:locale:alternate`。
+- 正文图片统一放在 `docs/public/images/games/wiki/<slug>/`，中英文共用，不要按语言复制图片。
