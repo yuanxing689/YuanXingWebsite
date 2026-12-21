@@ -170,16 +170,23 @@ html.game-route-transitioning .game-article-hero__meta::before {
 .game-article-hero__status {
   position: relative;
   z-index: 1;
+  display: inline-flex;
   flex: none;
-  padding: 7px 12px;
-  border: 1px solid rgba(255, 240, 174, 0.28);
-  border-radius: 999px;
-  background: rgba(4, 9, 24, 0.6);
-  color: var(--star-warm);
-  font-size: 0.78rem;
+  align-items: center;
+  gap: 6px;
+  color: rgba(232, 238, 252, 0.7);
+  font-size: 0.75rem;
   line-height: 1.2;
-  letter-spacing: 0.1em;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+  letter-spacing: 0.14em;
+}
+
+.game-article-hero__status::before {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--star-warm);
+  content: '';
 }
 
 @media (max-width: 680px) {
@@ -199,9 +206,5 @@ html.game-route-transitioning .game-article-hero__meta::before {
     font-size: clamp(1.6rem, 9vw, 2.4rem);
   }
 
-  .game-article-hero__status {
-    padding: 4px 8px;
-    font-size: 0.68rem;
-  }
 }
 </style>
