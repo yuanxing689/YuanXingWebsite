@@ -153,12 +153,13 @@ function handleNavigate(event) {
 </template>
 
 <style scoped>
-/* 卡片只留封面与字：外框、发光和渐变壳撤掉，强调交给标题下的暖色短线。 */
+/* 卡片只留封面与字：外框、渐变壳和文字投影撤掉；选中态用导航星同款星芒边缘光和标题下短线。 */
 .game-card__link {
   position: relative;
   display: block;
   overflow: hidden;
-  border-radius: var(--media-radius, 6px);
+  border: 1px solid transparent;
+  border-radius: var(--game-cover-radius);
   color: var(--ink);
   text-decoration: none;
 }
@@ -168,6 +169,17 @@ function handleNavigate(event) {
   outline-offset: 4px;
 }
 
+/* 光色取自 navigationStars.js 的 createStarGlowTexture：暖白芯、冷白中层、蓝色外晕。 */
+.game-card__link[aria-current='true'] {
+  border-color: rgba(255, 250, 235, 0.95);
+  box-shadow:
+    0 0 4px rgba(255, 250, 235, 0.8),
+    0 0 12px rgba(210, 230, 255, 0.65),
+    0 0 28px rgba(120, 170, 255, 0.55),
+    0 0 56px rgba(120, 170, 255, 0.25),
+    inset 0 0 18px rgba(210, 230, 255, 0.18);
+}
+
 .game-card__cover-frame {
   position: relative;
   display: grid;
@@ -175,7 +187,7 @@ function handleNavigate(event) {
   width: 100%;
   aspect-ratio: 1920 / 1080;
   place-items: center;
-  border-radius: var(--media-radius, 6px);
+  border-radius: var(--game-cover-radius);
   background: none;
 }
 

@@ -89,7 +89,7 @@ const statusLabel = computed(
   aspect-ratio: 1920 / 1080;
   place-items: center;
   border: 1px solid rgba(157, 185, 255, 0.28);
-  border-radius: 18px;
+  border-radius: var(--game-cover-radius);
   background:
     radial-gradient(circle at 50% 50%, rgba(75, 136, 230, 0.24), transparent 54%),
     rgba(4, 9, 24, 0.94);
@@ -185,10 +185,6 @@ html.game-route-transitioning .game-article-hero__meta::before {
 @media (max-width: 680px) {
   .game-article-hero {
     margin-bottom: 20px;
-  }
-
-  .game-article-hero__cover-frame {
-    border-radius: 14px;
   }
 
   .game-article-hero__meta {
