@@ -1,13 +1,16 @@
 ---
 id: about
-title: YuanXing Sinicization Group
+title: YuanXing Federation
 navLabel: About
 order: 10
 ---
-元星联邦汉化组——一个独立视觉小说的中文本地化组织
+YuanXing Federation — an independent Chinese localization group for furry visual novels.
 
-我不必等待繁星之夜，  
-不必引颈仰望，  
-我已将天空置于颈后，手边，和眼睑上。  
+I need not wait for the stars to emerge,  
+nor lift my eyes to seek the heavens.  
+The sky is already mine—  
+folded behind my neck,  
+held within my hands,  
+and dreaming beneath my eyelids.  
 
-我们出于对翻译的纯粹热爱而提供翻译服务，因此我们的服务完全免费。完成时间将取决于我们有多少空闲时间。
+We offer translation services out of a pure love for the craft, entirely free of charge. Turnaround times depend on our availability and how much free time we have.

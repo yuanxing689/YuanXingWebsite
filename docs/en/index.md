@@ -1,7 +1,7 @@
 ---
 title: YuanXing Federation · YXLB
 titleTemplate: false
-description: YuanXing Federation — an independent Chinese localization group for visual novels.
+description: YuanXing Federation — an independent Chinese localization group for furry visual novels.
 ---
 
 <script setup>

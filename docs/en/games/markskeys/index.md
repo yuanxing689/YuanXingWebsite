@@ -32,25 +32,25 @@ entryOptions:
 :::
 
 
-《Mark's Keys》是一部简短而极具冲击力的视觉小说，讲述了不合群的野狼马克（Mark）某个糟糕的清晨。作为一名心事重重、不苟言笑的安保人员，他的一天充满波折。顶着压力寻找钥匙，赶去上班，硬着头皮熬过一整天，并试图无视内心深处正在溃烂的一切。
+Mark's Keys is a short, visceral visual novel following a rough morning for the irregular wolf named Mark; a stern security worker with a lot going on. Fight the currents to find your keys, get to work and pummel through your day, and try to ignore anything festering within.
 
 
-《Mark's Keys》的主题围绕人格解离、逃避心理与存在主义展开。游戏剧情试图深化这些主题，但最终走向了崩坏。而这种崩塌的痕迹，就隐藏在细节之中。
+MK's themes are dissociation, avoidance, and existentialism. The plot itself tries to expand on these themes, and fails. The result of this collapse is in the details.
 
-内容警告：包含闪光画面、粗口、血液/受伤细节以及沉重/黑暗的主题。建议16岁以上游玩。
+CW for flashing lights, language, blood/injury detail and heavy/dark themes. Recommended 16+
 
-这部视觉小说中的大部分内容都可以自行解读，但如果你想更多了解马克、更深层的主题以及我对这部视觉小说的创作（或者只是支持一个小画师）， 可以考虑花 3 英镑或更多购买金版。
+Most of the things in this visual novel are up for interpretation, but if you want to learn more about Mark, the deeper themes within and my development of this VN (or just support a small artist), consider giving £3 or more for the gold edition.。
 
-你会得到一个包含以下内容的压缩包：
+You'll get a zip file with:
 
-- 全质量 OST WAV 文件 + 2 首未使用的额外曲目
-- 未使用的角色与背景艺术作品
-- 马克的详细角色卡
-- 3 漫画，2 个分镜和 3 个开发中使用的信息表
-- 包含30+幅涂鸦及马克完成的作品的艺术文件夹
-- 对制作过程的解释及对艺术家的建议
+- Full Quality OST WAV Files + 2 BONUS unused tracks
+- Unused character and background artworks
+- Extensive character sheet for Mark
+- 3 Comics, 2 Storyboards & 3 Info sheets used in development
+- Art folder including 30+ doodles & finished previous works of Mark
+- An explanation of the process, and advice for artists
 
-完整原声带可在 Bandcamp 和 YouTube 上观看
+Full OST available on Bandcamp and YouTube 
 
 ## 精神回顾：  
 1. 翻译仅供玩家参考交流，不代表当前汉化的最高品质。如遇错字、病句、译文偏离原意或严重失真请QQ反馈
