@@ -169,15 +169,14 @@ function handleNavigate(event) {
   outline-offset: 4px;
 }
 
-/* 光色取自 navigationStars.js 的 createStarGlowTexture：暖白芯、冷白中层、蓝色外晕。 */
+/* 边缘光沿用站内星芒的暖色令牌，与导航星是同一套光源。 */
 .game-card__link[aria-current='true'] {
-  border-color: rgba(255, 250, 235, 0.95);
+  border-color: var(--star-warm-border);
   box-shadow:
-    0 0 4px rgba(255, 250, 235, 0.8),
-    0 0 12px rgba(210, 230, 255, 0.65),
-    0 0 28px rgba(120, 170, 255, 0.55),
-    0 0 56px rgba(120, 170, 255, 0.25),
-    inset 0 0 18px rgba(210, 230, 255, 0.18);
+    0 0 18px var(--star-warm-soft),
+    0 0 32px var(--star-blue-halo),
+    inset 0 0 0 1px var(--star-warm-border),
+    inset 0 0 18px var(--star-warm-inset);
 }
 
 .game-card__cover-frame {
