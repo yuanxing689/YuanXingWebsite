@@ -60,6 +60,7 @@ draft: false
 | `draft` | 是 | `true` 时不会进入首页游戏目录，也不会作为正式卡片展示。 |
 | `entryAnimation` | 可选 | 详情页入场动画 id，目前支持 `burn`、`sunrise`、`tearwave`、`blastdoor`；不写则不做入场动画。 |
 | `entryOptions` | 可选 | 入场动画参数，例如燃烧动画的引言写在 `lines` 里、点击提示写在 `hint` 里。见「开场动画」。 |
+| `detailLanguage` | 可选 | 详情页语言开关：`en` 表示额外开放英文详情页，需要同时有 `docs/en/games/<slug>/index.md`；不写或 `zh` 只保留中文详情。只写在中文页。 |
 
 ### `status` 可选值
 
@@ -108,6 +109,10 @@ entryOptions:
 - 动画参数只从 `entryOptions` 读取（宿主会合并默认值），文案写在 `lines` 里，不要为了改一句话复制组件。
 - 新的动画 id 需要由开发者先在 `src/features/games/entry/entryConfig.js` 的 `ENTRY_ANIMATIONS` 增加，再在 `src/features/games/entry/registry.js` 注册；只改 registry 不会让 `entryAnimation` 被识别。
 - 旧字段 `burnIntro`、`sunriseEntry`、`burnLines` 已废弃，不再生效。
+
+### 详情页语言开关
+
+游戏详情页默认只有中文。某个游戏的英文详情定稿后，在中文页 frontmatter 写 `detailLanguage: en`，并在 `docs/en/games/<slug>/index.md` 放入英文详情，才会生成英文详情页并开放语言切换。不写该字段（或写 `zh`）时，英文首页的该游戏卡片回退到中文详情 `/games/<slug>/`，不生成 `/en/games/<slug>/`。该字段只写在中文游戏页，英文页不要重复写。
 
 ## 正文怎么写
 
@@ -329,7 +334,7 @@ Markdown 使用站点绝对路径：
 3. 把封面放到 `docs/public/images/games/`。
 4. 填写唯一 `id`、唯一 `order` 和完整 frontmatter。
 5. 正文从介绍开始，不重复标题和状态。
-6. 在 `docs/en/games/<slug>/index.md` 创建英文镜像（翻译未定稿时可复制中文原文）。
+6. 需要英文详情时，在 `docs/en/games/<slug>/index.md` 创建英文页面，并在中文页 frontmatter 写 `detailLanguage: en`；不写则只有中文详情。
 7. 运行 `npm run dev` 检查首页卡片和详情页。
 
 ## 发布前检查

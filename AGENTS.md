@@ -323,5 +323,5 @@ src/features/games/entry/
 - 英文 UI 文案统一放在 `src/i18n/messages.js`，组件通过 `useUiMessages()` 读取；不要把 UI 文案写进 Markdown。
 - 首页路径必须统一使用 `homeHref`（`/` 或 `/en/`），不要在 `useSiteRouteTransitions`、`useHomeHistory`、`useSiteNavigation` 或 404 里重新写死根路径。
 - 语言切换使用 `useLanguageSwitch.js` 计算目标地址，由 `SiteLanguageSwitch.vue` 固定在右上角；它复用导航星的低模 3D 星星，但不进入导航项列表。
-- 游戏详情 Wiki 和首页「关于我们」翻译定稿前，`docs/en` 对应内容保持与中文原文一致；翻译定稿后替换英文文件，不改变路由和导航代码。
+- 游戏详情页语言开关在中文游戏页 frontmatter 的 `detailLanguage`（`zh | en`，缺省 `zh`）。只有 `en` 才生成英文详情并开放 `/games/<slug>/` ↔ `/en/games/<slug>/` 切换；其余英文首页卡片回退中文详情。判定统一走 `src/features/games/detailLanguage.js` 的 `getDetailLanguage`，loader 投影 `detailLanguage` + `detailPath`，卡片链接用 `detailPath`；`config.mjs` 按同一索引把未开放的英文页从 `srcExclude` 排除，并不输出 `hreflang=en` / `og:locale:alternate`。
 - 正文图片统一放在 `docs/public/images/games/wiki/<slug>/`，中英文共用，不要按语言复制图片。

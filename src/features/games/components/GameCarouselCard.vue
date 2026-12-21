@@ -84,7 +84,7 @@ function handleNavigate(event) {
   }
 
   const cardKey = getGameCardKey(props.game)
-  const target = toSiteHref(props.game.url)
+  const target = toSiteHref(props.game.detailPath || props.game.url)
   captureGameReturn(cardKey)
   event.preventDefault()
   navigate(target, {
@@ -106,7 +106,7 @@ function handleNavigate(event) {
 <template>
   <a
     class="game-card__link"
-    :href="toSiteHref(game.url)"
+    :href="toSiteHref(game.detailPath || game.url)"
     target="_self"
     :aria-current="active ? 'true' : undefined"
     @click="handleNavigate"

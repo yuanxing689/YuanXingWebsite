@@ -161,7 +161,7 @@ entryOptions:
 - `status` 使用状态值 `planned` / `translating` / `released` / `paused`，显示文案由 `messages.js` 决定；
 - `entryOptions.lines` / `hint` 等入场动画文案属于英文页面内容，直接写英文；
 - 正文图片统一使用 `docs/public/images/games/wiki/<slug>/` 下的共享文件，不要按语言复制一套图片；
-- 游戏 Wiki 和首页「关于我们」的翻译定稿前，英文正文暂时保持中文原文是项目既定策略；翻译定稿后只替换 `docs/en` 文件，不改路由。
+- 游戏详情页默认只有中文。英文详情定稿后，在 `docs/games/<slug>/index.md` frontmatter 写 `detailLanguage: en` 并替换 `docs/en/games/<slug>/index.md`；不写时英文首页卡片回退中文详情。
 
 ## 5. 品牌字标和特殊术语
 
@@ -199,7 +199,7 @@ Yuanxing Federation
 - 目标地址计算在 `src/i18n/useLanguageSwitch.js`；
 - 中文使用 `/`，英文使用 `/en/`，不要新增 `/zh/`；
 - 首页切换语言时保留当前 section 的 hash，例如 `#about`；
-- 从游戏页切换语言时跳转到对应语言的同名游戏路径；
+- 只有 `detailLanguage: en` 的游戏详情页才在 `/games/<slug>/` 与 `/en/games/<slug>/` 间切换；其余中文详情页的语言入口回退英文首页游戏区 `/en/#games`；
 - 语言切换不应重新播放游戏入场动画（由 `entrySession` 的一次性跳过标记处理）。
 
 不要在页面 Markdown 里写语言切换按钮，也不要通过客户端全局状态模拟语言切换。

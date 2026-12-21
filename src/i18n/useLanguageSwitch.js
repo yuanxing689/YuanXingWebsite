@@ -1,6 +1,10 @@
 import { computed } from 'vue'
 import { useData, useRoute } from 'vitepress'
 import { toSiteHref, toSitePath } from '../app/navigation/sitePaths.js'
+import {
+  DETAIL_LANGUAGES,
+  getDetailLanguage
+} from '../features/games/detailLanguage.js'
 import { useUiMessages } from './useUiMessages.js'
 import { useSiteLocale } from './useSiteLocale.js'
 
@@ -10,7 +14,7 @@ import { useSiteLocale } from './useSiteLocale.js'
  * 路径映射和短标签，不直接产出 DOM。
  */
 export function useLanguageSwitch() {
-  const { page } = useData()
+  const { page, frontmatter } = useData()
   const route = useRoute()
   const ui = useUiMessages()
   const siteLocale = useSiteLocale()
@@ -30,6 +34,12 @@ export function useLanguageSwitch() {
       nextPath = currentPath === '/'
         ? '/'
         : currentPath.replace(/^\/en(?=\/|$)/, '') || '/'
+    } else if (
+      frontmatter.value?.type === 'game' &&
+      getDetailLanguage(frontmatter.value) !== DETAIL_LANGUAGES.EN
+    ) {
+      // 中文详情页没有开放英文版时，不带用户去一个不存在的详情地址。
+      return toSiteHref('/en/#games')
     } else {
       nextPath = currentPath === '/' ? '/en/' : `/en${currentPath}`
     }

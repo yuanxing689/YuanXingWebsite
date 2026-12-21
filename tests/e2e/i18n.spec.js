@@ -50,58 +50,36 @@ test('i18n：语言切换使用当前首页板块的 hash', async ({ page }) => 
   await expect(page).toHaveURL(/\/#about$/)
 })
 
-test('i18n：语言切换不重播游戏入场动画', async ({ page }) => {
+test('i18n：英文首页的游戏卡片落到中文详情', async ({ page }) => {
+  await page.goto(HOME_PATH_EN)
+  await waitForHomeReady(page)
+
+  const hrefs = await page.locator('a.game-card__link').evaluateAll(
+    (links) => links.map((link) => link.getAttribute('href'))
+  )
+  expect(hrefs).toHaveLength(GAME_SLUGS.length)
+  expect(hrefs.every((href) => href?.startsWith('/games/'))).toBe(true)
+  expect(hrefs).toContain('/games/markskeys/')
+
   await page.goto('/games/markskeys/?motion=off')
-  await expect(page.locator('.burn-intro')).toHaveCount(1)
-
-  await page.evaluate(() => {
-    document.querySelector('a.site-language-switch').click()
-  })
-  await page.waitForURL(/\/en\/games\/markskeys\//)
-
-  await expect(page.locator('.burn-intro')).toHaveCount(0)
-})
-
-test('i18n：英文游戏详情页全部可访问', async ({ page }) => {
-  for (const slug of GAME_SLUGS) {
-    const response = await page.goto(`/en/games/${encodeURIComponent(slug)}/?motion=off`)
-    expect(response?.ok()).toBe(true)
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page.locator('.game-article-hero__title')).toHaveCount(1)
-    await expect(page.locator('.game-article-body')).toBeAttached()
-  }
-})
-
-test('i18n：英文游戏页保留中文正文与中文页标题', async ({ page }) => {
-  await page.goto('/en/games/markskeys/?motion=off')
-
-  await expect(
-    page.locator('a.site-language-switch')
-  ).toHaveCount(1)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await expect(page.locator('.game-article-hero__title')).toHaveText('马克的钥匙')
-  await expect(page.locator('.game-article-hero__status')).toHaveText('Released')
   await expect(page.locator('.game-article-body')).toContainText('我们的生命太过短暂')
-  await expect(
-    page.locator('a.site-language-switch')
-  ).toHaveAttribute('href', '/games/markskeys/')
 })
 
-test('i18n：语言切换在详情页正确映射', async ({ page }) => {
+test('i18n：中文详情页的语言入口退回英文首页游戏区', async ({ page }) => {
   await page.goto('/games/Silverstone/?motion=off')
   await expect(
     page.locator('a.site-language-switch')
   ).toHaveAttribute(
     'href',
-    '/en/games/Silverstone/'
+    '/en/#games'
   )
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(0)
 
-  await page.goto('/en/games/Silverstone/?motion=off')
-  await expect(
-    page.locator('a.site-language-switch')
-  ).toHaveAttribute(
-    'href',
-    '/games/Silverstone/'
-  )
+  await page.locator('a.site-language-switch').click()
+  await page.waitForURL(/\/en\/#games$/)
+  await expect(page.locator('main.home-page')).toBeVisible()
 })
 
 test('i18n：英文 404 使用英文 UI', async ({ page }) => {

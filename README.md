@@ -328,7 +328,7 @@ draft: false
 - 中文是默认语言，继续使用根路径 `/`；英文使用 `/en/`。
 - 英文页面放在 `docs/en/`，目录结构与中文保持镜像；`docs/en/games/<slug>/index.md` 对应 `/en/games/<slug>/`。
 - 英文 UI 文案放在 `src/i18n/messages.js`，不要写进 Markdown 页面。
-- 目前游戏详情 Wiki 和首页「关于我们」的翻译尚未定稿，英文页暂时复制中文原文；翻译定稿后替换 `docs/en/games/**` 和 `docs/en/home/about.md` 即可。
+- 游戏详情页语言由中文游戏页 frontmatter 的 `detailLanguage` 控制（`zh | en`，缺省 `zh`）：只有写 `en` 的游戏才生成英文详情，其余游戏的英文首页卡片回退到中文详情 `/games/<slug>/`。首页文案本身中英文各自维护。
 - 语言切换固定在右上角，复用低模 3D 星星和标签样式，但不进入导航项列表；切换英文时使用整页导航，首页会保留 hash。
 - 英文文案维护流程见 [英文文案维护指南](./ENGLISH_COPY_GUIDE.md)。
 

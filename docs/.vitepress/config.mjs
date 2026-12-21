@@ -2,6 +2,8 @@ import { defineConfig } from 'vitepress'
 import { registerMediaContainers } from './markdown/mediaContainers.js'
 import { createSiteImagePlugin } from './markdown/siteImages.js'
 import { SITE_SCROLL_OFFSET } from '../../src/app/navigation/siteScroll.js'
+import { DETAIL_LANGUAGES } from '../../src/features/games/detailLanguage.js'
+import { readGameDetailLanguageIndex } from './data/gameDetailLanguageIndex.js'
 
 const siteBase = process.env.SITE_BASE || '/'
 const normalizedBase = siteBase.endsWith('/') ? siteBase : `${siteBase}/`
@@ -15,6 +17,16 @@ const sitemapHostname = new URL(
   normalizedBase,
   `${siteOrigin}/`
 ).href
+const gameDetailLanguages = readGameDetailLanguageIndex()
+// 没有开放英文详情的游戏，其英文源文件不进入构建，sitemap 也不会留下死链。
+const excludedEnglishDetailPages = Object.entries(gameDetailLanguages)
+  .filter(([, language]) => language !== DETAIL_LANGUAGES.EN)
+  .map(([slug]) => `en/games/${slug}/**`)
+
+function getGameDetailLanguageForPage(page) {
+  const matched = page.replace(/\\/g, '/').match(/^(?:en\/)?games\/(.+)\/index\.md$/)
+  return matched ? gameDetailLanguages[matched[1]] ?? DETAIL_LANGUAGES.ZH : null
+}
 
 const SITE_TEXTS = {
   root: {
@@ -105,6 +117,7 @@ export default defineConfig({
     'en/home/**',
     'games/README.md',
     'en/games/README.md',
+    ...excludedEnglishDetailPages,
     ...(includeTestFixtures ? [] : ['fixtures/**'])
   ],
   outDir: '../dist',
@@ -143,6 +156,10 @@ export default defineConfig({
    */
   transformHead({ page, title, description }) {
     const isEnglish = page === 'en/index.md' || page.startsWith('en/')
+    const gameDetailLanguage = getGameDetailLanguageForPage(page)
+    const hasEnglishAlternate =
+      page !== '404.md' &&
+      (gameDetailLanguage === null || gameDetailLanguage === DETAIL_LANGUAGES.EN)
     const barePage = isEnglish ? page.slice(3) : page
     const zhUrl = new URL(toPageUrl(barePage), sitemapHostname).href
     const enUrl = new URL(toPageUrl(`en/${barePage}`), sitemapHostname).href
@@ -175,23 +192,26 @@ export default defineConfig({
           property: 'og:locale',
           content: isEnglish ? 'en_US' : 'zh_CN'
         }
-      ],
-      [
+      ]
+    ]
+
+    if (hasEnglishAlternate) {
+      head.push([
         'meta',
         {
           property: 'og:locale:alternate',
           content: isEnglish ? 'zh_CN' : 'en_US'
         }
-      ]
-    ]
+      ])
+    }
 
     // 404 没有语言镜像，不输出 hreflang，避免指向不存在的页面。
     if (page !== '404.md') {
-      head.push(
-        ['link', { rel: 'alternate', hreflang: 'zh-CN', href: zhUrl }],
-        ['link', { rel: 'alternate', hreflang: 'en', href: enUrl }],
-        ['link', { rel: 'alternate', hreflang: 'x-default', href: zhUrl }]
-      )
+      head.push(['link', { rel: 'alternate', hreflang: 'zh-CN', href: zhUrl }])
+      if (hasEnglishAlternate) {
+        head.push(['link', { rel: 'alternate', hreflang: 'en', href: enUrl }])
+      }
+      head.push(['link', { rel: 'alternate', hreflang: 'x-default', href: zhUrl }])
     }
 
     return head
