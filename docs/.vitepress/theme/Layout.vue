@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { useData, useRoute } from 'vitepress'
 // 直接引用 Content，避免 data loader 与 VitePress 公共入口形成循环 chunk。
 import { Content } from 'vitepress/dist/client/app/components/Content.js'
@@ -6,13 +7,21 @@ import GameArticleHero from '../../../src/features/games/components/GameArticleH
 import PersistentSiteChrome from '../../../src/components/chrome/PersistentSiteChrome.vue'
 import NotFoundPage from '../../../src/app/NotFoundPage.vue'
 import GameEntryOverlay from '../../../src/features/games/entry/GameEntryOverlay.vue'
-import { data as homeSections } from '../data/home.data.js'
+import { data as homeSectionsZh } from '../data/home.data.js'
+import { data as homeSectionsEn } from '../data/home.en.data.js'
+import { useUiMessages } from '../../../src/i18n/useUiMessages.js'
+import { useSiteLocale } from '../../../src/i18n/useSiteLocale.js'
 import {
   useSiteApplication
 } from '../../../src/app/runtime/useSiteApplication.js'
 
 const route = useRoute()
 const { frontmatter, page, site } = useData()
+const ui = useUiMessages()
+const siteLocale = useSiteLocale()
+const homeSections = computed(
+  () => siteLocale.value === 'en' ? homeSectionsEn : homeSectionsZh
+)
 const {
   siteChromeRef,
   isHome,
@@ -36,7 +45,8 @@ const {
   route,
   frontmatter,
   page,
-  site
+  site,
+  localeIndex: siteLocale
 })
 </script>
 
@@ -71,7 +81,7 @@ const {
 
     <div class="site-shell__content">
       <h1 v-if="isHome" id="home-title" class="visually-hidden">
-        元星联邦
+        {{ ui.homeTitle }}
       </h1>
 
       <main v-if="isHome" class="home-page" :style="{ '--scroll-progress': scrollProgress }">
@@ -86,7 +96,7 @@ const {
         class="page-content page-content--article"
         :class="{ 'page-content--game': isGamePage }"
       >
-        <NotFoundPage v-if="isNotFound" />
+        <NotFoundPage v-if="isNotFound" :home-href="brandHref" />
         <template v-else>
           <GameArticleHero
             v-if="isGamePage"

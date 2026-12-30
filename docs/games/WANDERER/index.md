@@ -8,15 +8,16 @@ status: released
 order: 50
 cover: /images/games/游荡者.webp
 draft: false
+detailLanguage: zh
 ---
 
 >待补充
 
 ## 待补充
 ::: media-flow right
-![游荡者1](./images/游荡者1.webp)
+![游荡者1](/images/games/wiki/WANDERER/游荡者1.webp)
 
-![游荡者2](./images/游荡者2.webp)
+![游荡者2](/images/games/wiki/WANDERER/游荡者2.webp)
 :::
 
 在“幽暗林地”这个小镇，民间传说中，被称为“游荡者”的Lil' Dem的灵魂在村庄的街道上游荡，寻找愉快的聊天或痛苦的复仇。

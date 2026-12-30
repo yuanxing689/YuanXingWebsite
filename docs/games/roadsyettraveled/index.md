@@ -8,6 +8,7 @@ status: translating
 order: 10
 cover: /images/games/未行之途.webp
 draft: false
+detailLanguage: zh
 ---
 
 不惧远高，不惧坠落，{.text-right}
@@ -19,11 +20,11 @@ draft: false
 ## 项目简介
 
 ::: media-flow right
-![郎恩主页](./images/郎恩主页.webp)
+![郎恩主页](/images/games/wiki/roadsyettraveled/郎恩主页.webp)
 
-![马鲁克主页](./images/马鲁克主页.webp)
+![马鲁克主页](/images/games/wiki/roadsyettraveled/马鲁克主页.webp)
 
-![马洛温主页](./images/马洛温主页.webp)
+![马洛温主页](/images/games/wiki/roadsyettraveled/马洛温主页.webp)
 :::
 
 你是否认为自己能改变这个世界？无论你为何人，所能及者终有边界，
@@ -83,7 +84,7 @@ draft: false
     <span style="color: #F1E25D;">郎恩·蒂兰</span>
   
   ::: media-flow right
-  ![郎恩](./images/郎恩.webp)
+  ![郎恩](/images/games/wiki/roadsyettraveled/郎恩.webp)
   :::
   
 
@@ -116,7 +117,7 @@ draft: false
   <span style="color: #43BFC7;">马洛温·森诺</span>
 
   ::: media-flow right
-  ![马洛温](./images/马洛温.webp)
+  ![马洛温](/images/games/wiki/roadsyettraveled/马洛温.webp)
   :::
 
     "马洛温似乎是唯一明智的选择。"  
@@ -149,7 +150,7 @@ draft: false
   <span style="color: #C32148;">马鲁克·塞拉斯</span>
 
   ::: media-flow right
-  ![马鲁克](./images/马鲁克.webp)
+  ![马鲁克](/images/games/wiki/roadsyettraveled/马鲁克.webp)
   :::
 
     "马鲁克是个……有趣的选择。"  

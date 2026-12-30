@@ -8,6 +8,7 @@ status: translating
 order: 40
 cover: /images/games/FELICITY.webp
 draft: false
+detailLanguage: zh
 entryAnimation: tearwave
 entryOptions:
   eyeOpenDuration: 1600
@@ -20,11 +21,11 @@ Reyald我是你最好的朋友{.text-right}
 ## 项目简介
 
 ::: media-flow right
-![F3](./images/F3.webp)
+![F3](/images/games/wiki/FELICITY/F3.webp)
 
-![F2](./images/F2.webp)
+![F2](/images/games/wiki/FELICITY/F2.webp)
 
-![F1](./images/F1.webp)
+![F1](/images/games/wiki/FELICITY/F1.webp)
 :::
 
 Reyald，一只悲伤的狼，一只孤独的狼，一只拥有着破烂酒吧的狼。

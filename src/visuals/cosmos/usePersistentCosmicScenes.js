@@ -89,13 +89,14 @@ export function usePersistentCosmicScenes({
 
   function getNavigationIntro() {
     if ((!isHomeMode() && !preparedHomeVisuals) || !mainScene) {
-      return [1, 1, 1]
+      return [1, 1, 1, 1]
     }
 
     return [
       mainScene.intro.nav1,
       mainScene.intro.nav2,
-      mainScene.intro.nav3
+      mainScene.intro.nav3,
+      mainScene.intro.nav4
     ]
   }
 

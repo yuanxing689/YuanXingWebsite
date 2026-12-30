@@ -3,10 +3,13 @@ import { computed, ref } from 'vue'
 import BrandWordmark from './BrandWordmark.vue'
 import SpaceBackdrop from './SpaceBackdrop.vue'
 import { getBrandGeometry } from './brandGeometry.js'
+import { getChromeLayout } from './chromeLayout.js'
 import { usePersistentCosmicScenes } from '../../visuals/cosmos/usePersistentCosmicScenes.js'
 import { useSiteNavigation } from './useSiteNavigation.js'
 import SiteBrandButton from './SiteBrandButton.vue'
 import SiteNavigation from './SiteNavigation.vue'
+import SiteLanguageSwitch from './SiteLanguageSwitch.vue'
+import { useUiMessages } from '../../i18n/useUiMessages.js'
 
 const LOGO_HANDOFF_START = 0.58
 const LOGO_HANDOFF_END = 0.82
@@ -71,8 +74,15 @@ const mainCanvasRef = ref(null)
 const navigationCanvasRef = ref(null)
 const heroTargetRef = ref(null)
 const wordmarkRef = ref(null)
+const languageSwitchRef = ref(null)
 const brandTransitioning = ref(false)
 let brandTransitionCount = 0
+const ui = useUiMessages()
+
+const chromeLayout = computed(() => getChromeLayout(props.viewport, {
+  navigationItemCount: props.sections.length,
+  wordmark: ui.value.brandWordmark
+}))
 
 const {
   items: navigationItems
@@ -81,13 +91,16 @@ const {
   viewport: computed(() => props.navigationViewport),
   scrollProgress: computed(() => props.scrollProgress),
   isHome: computed(() => props.home),
-  activeSection: computed(() => props.activeSection)
+  activeSection: computed(() => props.activeSection),
+  homeHref: computed(() => props.brandHref),
+  layout: computed(() => chromeLayout.value.nav)
 })
 
 const brandGeometry = computed(() => getBrandGeometry({
   viewport: props.viewport,
   scrollProgress: props.scrollProgress,
-  isHome: props.home
+  isHome: props.home,
+  wordmark: ui.value.brandWordmark
 }))
 const heroAnchorStyle = computed(() => brandGeometry.value.heroAnchorStyle)
 const brandLayoutStyle = computed(() => brandGeometry.value.brandHomeStyle)
@@ -125,7 +138,10 @@ function getMainLogoOpacity() {
 }
 
 function getNavigationItems() {
-  return navigationItems.value
+  return [
+    ...navigationItems.value,
+    languageSwitchRef.value?.getStarTarget?.()
+  ].filter(Boolean)
 }
 
 function handleItemSelect(event, item) {
@@ -214,6 +230,7 @@ defineExpose({
       :layout-style="brandLayoutStyle"
       :mark-opacity="logoHandoffProgress"
       :glass-visible="brandGlassVisible"
+      :glass-surface="chromeLayout.glassSurface"
       @brand-select="emit('brand-select', $event)"
     />
 
@@ -232,11 +249,20 @@ defineExpose({
 
     <SiteNavigation
       :items="navigationItems"
+      :layout="chromeLayout.nav"
+      :glass-surface="chromeLayout.glassSurface"
       :home="home"
       :glass-visible="navigationGlassVisible"
       :locked="locked"
       :show-fallback="navigationSceneFailed"
       @item-select="handleItemSelect"
+    />
+
+    <SiteLanguageSwitch
+      ref="languageSwitchRef"
+      :layout="chromeLayout.utility"
+      :glass-surface="chromeLayout.glassSurface"
+      :fallback="navigationSceneFailed"
     />
   </div>
 </template>

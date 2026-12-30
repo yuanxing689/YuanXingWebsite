@@ -10,6 +10,8 @@
   --star-warm-soft: rgba(255, 240, 174, 0.22);
   --star-warm-inset: rgba(255, 240, 174, 0.08);
   --star-blue-halo: rgba(107, 159, 255, 0.16);
+  /* 首页卡片与详情页封面同源，改一处两边同步 */
+  --game-cover-radius: 18px;
   /* 开屏动画状态（由 src/features/home/intro/intro.js 驱动），默认值即黑场状态 */
   --intro-wordmark: 0.15;
   --intro-glow: 0;
@@ -42,6 +44,12 @@ html {
 body {
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+@media (max-width: 680px) {
+  :root {
+    --game-cover-radius: 14px;
+  }
 }
 
 /* 减少动态效果时直接呈现完整画面 */

@@ -5,7 +5,9 @@ import {
   getEntryAnimationOptions
 } from '../../src/features/games/entry/entryConfig.js'
 import {
+  consumeEntrySkip,
   hasPlayedEntry,
+  markEntrySkip,
   markEntryPlayed
 } from '../../src/features/games/entry/entrySession.js'
 
@@ -15,6 +17,9 @@ function createStorage(initial = {}) {
     getItem: (key) => (map.has(key) ? map.get(key) : null),
     setItem: (key, value) => {
       map.set(key, String(value))
+    },
+    removeItem: (key) => {
+      map.delete(key)
     }
   }
 }
@@ -132,4 +137,16 @@ test('会话去重按动画键分别记录，存储不可用时静默退回播�
   }
   assert.equal(hasPlayedEntry(broken, 'yuanxing-entry-burn'), false)
   markEntryPlayed(broken, 'yuanxing-entry-burn')
+})
+
+test('语言切换跳过标记只消费一次', () => {
+  const storage = createStorage()
+
+  assert.equal(consumeEntrySkip(storage), false)
+  markEntrySkip(storage)
+  assert.equal(consumeEntrySkip(storage), true)
+  assert.equal(consumeEntrySkip(storage), false)
+
+  markEntrySkip(null)
+  assert.equal(consumeEntrySkip(null), false)
 })

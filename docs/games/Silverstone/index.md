@@ -8,6 +8,7 @@ status: translating
 order: 60
 cover: /images/games/银石.webp
 draft: false
+detailLanguage: zh
 ---
 
 > 回去本就是个错误。有些事最好还是留在过去，因为银石镇里唯一依然存活着的，只有痛苦与折磨的化身。{.text-center}
@@ -15,11 +16,11 @@ draft: false
 ## 项目简介
 
 ::: media-flow right
-![1](./images/1.webp)
+![1](/images/games/wiki/Silverstone/1.webp)
 
-![2](./images/2.webp)
+![2](/images/games/wiki/Silverstone/2.webp)
 
-![3](./images/3.webp)
+![3](/images/games/wiki/Silverstone/3.webp)
 :::
 
 俄勒冈州的沿海鬼镇“银石镇”（Silverstone），人口不足50人。
